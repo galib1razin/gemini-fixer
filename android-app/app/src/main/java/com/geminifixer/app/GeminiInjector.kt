@@ -29,6 +29,40 @@ object GeminiInjector {
     private fun customFontUrl(filename: String): String =
         "https://gemini.google.com${FixerSettings.VIRTUAL_FONT_PATH}${Uri.encode(filename)}"
 
+    private fun builtinFontUrl(filename: String): String =
+        "https://gemini.google.com${FixerSettings.VIRTUAL_BUILTIN_FONT_PATH}${Uri.encode(filename)}"
+
+    private fun buildBuiltinTimesNewRomanFontFace(): String = """
+@font-face {
+  font-family: "GeminiFixerEnglish";
+  font-style: normal;
+  font-weight: 100 599;
+  src: url("${builtinFontUrl("TimesNewRoman-Regular.ttf")}") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "GeminiFixerEnglish";
+  font-style: normal;
+  font-weight: 600 900;
+  src: url("${builtinFontUrl("TimesNewRoman-Bold.ttf")}") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "GeminiFixerEnglish";
+  font-style: italic;
+  font-weight: 100 599;
+  src: url("${builtinFontUrl("TimesNewRoman-Italic.ttf")}") format("truetype");
+  font-display: swap;
+}
+@font-face {
+  font-family: "GeminiFixerEnglish";
+  font-style: italic;
+  font-weight: 600 900;
+  src: url("${builtinFontUrl("TimesNewRoman-BoldItalic.ttf")}") format("truetype");
+  font-display: swap;
+}
+""".trimIndent()
+
     private fun buildEnglishCustomFontFace(filename: String): String {
         val url = customFontUrl(filename)
         val fmt = fontFormat(filename)
@@ -45,6 +79,29 @@ object GeminiInjector {
 
     private fun buildBanglaFontFaceRules(banglaFont: String, sizeAdjustPercent: String): String {
         val sizeAdjustRule = "size-adjust: $sizeAdjustPercent%;"
+
+        if (banglaFont == FixerSettings.BUILTIN_BN_KONA) {
+            return """
+@font-face {
+  font-family: "GeminiFixerBangla";
+  font-style: normal;
+  font-weight: 100 599;
+  src: url("${builtinFontUrl("Kona-Regular.otf")}") format("opentype");
+  unicode-range: $BANGLA_UNICODE_RANGE;
+  $sizeAdjustRule
+  font-display: swap;
+}
+@font-face {
+  font-family: "GeminiFixerBangla";
+  font-style: normal;
+  font-weight: 600 900;
+  src: url("${builtinFontUrl("Kona-Bold.otf")}") format("opentype");
+  unicode-range: $BANGLA_UNICODE_RANGE;
+  $sizeAdjustRule
+  font-display: swap;
+}
+""".trimIndent()
+        }
 
         if (banglaFont.startsWith(FixerSettings.CUSTOM_PREFIX)) {
             val filename = banglaFont.removePrefix(FixerSettings.CUSTOM_PREFIX)
@@ -119,6 +176,7 @@ object GeminiInjector {
 
         val enFont = settings.englishFont.trim()
         val bnFont = settings.banglaFont.trim()
+        val isEnBuiltinTimes = enFont == FixerSettings.BUILTIN_EN_TIMES
         val isEnCustom = enFont.startsWith(FixerSettings.CUSTOM_PREFIX)
         val needsBanglaFace = bnFont.isNotBlank() || bnSize != enSize
         val sizeAdjustPercent = String.format(Locale.US, "%.2f", (bnSize.toDouble() / enSize.toDouble()) * 100.0)
@@ -127,7 +185,7 @@ object GeminiInjector {
         if (needsBanglaFace) {
             fontStack.add("\"GeminiFixerBangla\"")
         }
-        if (isEnCustom) {
+        if (isEnBuiltinTimes || isEnCustom) {
             fontStack.add("\"GeminiFixerEnglish\"")
         } else if (enFont.isNotBlank()) {
             fontStack.add("\"${escapeCss(enFont)}\"")
@@ -142,7 +200,9 @@ object GeminiInjector {
         )
 
         val sb = StringBuilder()
-        if (isEnCustom) {
+        if (isEnBuiltinTimes) {
+            sb.appendLine(buildBuiltinTimesNewRomanFontFace())
+        } else if (isEnCustom) {
             sb.appendLine(buildEnglishCustomFontFace(enFont.removePrefix(FixerSettings.CUSTOM_PREFIX)))
         }
         if (needsBanglaFace) {

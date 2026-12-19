@@ -2,11 +2,11 @@
   const GF_DEFAULTS = {
     enabled: true,
     theme: "default", // "default" | "sepia" | "midnight"
-    englishFont: "",
-    englishFontAvailable: false,
+    englishFont: "Times New Roman",
+    englishFontAvailable: true,
     englishSize: 16,
-    banglaFont: "",
-    banglaFontAvailable: false,
+    banglaFont: "Kona",
+    banglaFontAvailable: true,
     banglaSize: 18,
     lineHeight: 1.65
   };

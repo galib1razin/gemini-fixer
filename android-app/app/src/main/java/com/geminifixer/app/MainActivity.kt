@@ -200,6 +200,32 @@ class MainActivity : AppCompatActivity() {
                 val uri = request.url
                 val host = uri.host?.lowercase() ?: ""
                 val path = uri.path ?: ""
+                if (host == GEMINI_HOST && path.startsWith(FixerSettings.VIRTUAL_BUILTIN_FONT_PATH)) {
+                    val encodedName = path.removePrefix(FixerSettings.VIRTUAL_BUILTIN_FONT_PATH)
+                    val filename = Uri.decode(encodedName)
+                    if (filename.contains("..") || filename.contains("/")) return null
+                    val mime = when {
+                        filename.endsWith(".otf", true) -> "font/otf"
+                        filename.endsWith(".woff2", true) -> "font/woff2"
+                        else -> "font/ttf"
+                    }
+                    val headers = mapOf(
+                        "Access-Control-Allow-Origin" to "*",
+                        "Cache-Control" to "public, max-age=31536000"
+                    )
+                    return try {
+                        WebResourceResponse(
+                            mime,
+                            null,
+                            200,
+                            "OK",
+                            headers,
+                            assets.open("fonts/$filename")
+                        )
+                    } catch (_: Exception) {
+                        null
+                    }
+                }
                 if (host == GEMINI_HOST && path.startsWith(FixerSettings.VIRTUAL_FONT_PATH)) {
                     val encodedName = path.removePrefix(FixerSettings.VIRTUAL_FONT_PATH)
                     val filename = Uri.decode(encodedName)

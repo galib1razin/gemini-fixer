@@ -276,6 +276,13 @@ class SettingsSheetDialog(
     }
 
     private fun resolvePreviewTypeface(fontSpec: String): Typeface {
+        if (fontSpec == FixerSettings.BUILTIN_EN_TIMES) {
+            return try {
+                Typeface.createFromAsset(context.assets, "fonts/TimesNewRoman-Regular.ttf")
+            } catch (_: Exception) {
+                Typeface.SERIF
+            }
+        }
         if (fontSpec.startsWith(FixerSettings.CUSTOM_PREFIX)) {
             val filename = fontSpec.removePrefix(FixerSettings.CUSTOM_PREFIX)
             val f = File(FixerSettings.fontsDir(context), filename)

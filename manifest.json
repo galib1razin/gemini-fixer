@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Gemini Fixer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Customize gemini.google.com with separate English & Bangla local fonts, independent font sizes, and Sepia / Midnight Dark themes.",
   "permissions": [
     "storage",

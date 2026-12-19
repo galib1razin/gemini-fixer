@@ -8,9 +8,9 @@ import java.io.File
 data class FixerSettings(
     val enabled: Boolean = true,
     val theme: String = "default", // "default" | "sepia" | "midnight"
-    val englishFont: String = "",  // "" | system font name | "custom:<filename>"
+    val englishFont: String = BUILTIN_EN_TIMES,  // builtin:* | "" | system font | custom:<filename>
     val englishSize: Int = 16,
-    val banglaFont: String = "",   // "" | system font name | "custom:<filename>"
+    val banglaFont: String = BUILTIN_BN_KONA,    // builtin:* | "" | system font | custom:<filename>
     val banglaSize: Int = 18,
     val lineHeight: Float = 1.65f
 ) {
@@ -24,17 +24,22 @@ data class FixerSettings(
         private const val KEY_BN_SIZE = "bangla_size"
         private const val KEY_LINE_HEIGHT = "line_height"
         const val CUSTOM_PREFIX = "custom:"
+        const val BUILTIN_EN_TIMES = "builtin:times_new_roman"
+        const val BUILTIN_BN_KONA = "builtin:kona"
         const val VIRTUAL_FONT_PATH = "/__gf_fonts__/"
+        const val VIRTUAL_BUILTIN_FONT_PATH = "/__gf_builtin_fonts__/"
 
         val ENGLISH_PRESETS = listOf(
-            "" to "Default (Google Sans)",
+            BUILTIN_EN_TIMES to "Times New Roman (Built-in)",
+            "" to "Gemini Default (Google Sans)",
             "Roboto" to "Roboto",
             "Noto Serif" to "Noto Serif",
             "Droid Sans Mono" to "Monospace"
         )
 
         val BANGLA_PRESETS = listOf(
-            "" to "Default (Noto Sans Bengali)",
+            BUILTIN_BN_KONA to "Kona (Built-in)",
+            "" to "System Default (Noto Sans Bengali)",
             "Noto Serif Bengali" to "Noto Serif Bengali"
         )
 
@@ -43,9 +48,9 @@ data class FixerSettings(
             return FixerSettings(
                 enabled = p.getBoolean(KEY_ENABLED, true),
                 theme = p.getString(KEY_THEME, "default") ?: "default",
-                englishFont = p.getString(KEY_EN_FONT, "") ?: "",
+                englishFont = p.getString(KEY_EN_FONT, BUILTIN_EN_TIMES) ?: BUILTIN_EN_TIMES,
                 englishSize = p.getInt(KEY_EN_SIZE, 16).coerceIn(12, 28),
-                banglaFont = p.getString(KEY_BN_FONT, "") ?: "",
+                banglaFont = p.getString(KEY_BN_FONT, BUILTIN_BN_KONA) ?: BUILTIN_BN_KONA,
                 banglaSize = p.getInt(KEY_BN_SIZE, 18).coerceIn(12, 32),
                 lineHeight = p.getFloat(KEY_LINE_HEIGHT, 1.65f).coerceIn(1.30f, 2.20f)
             )

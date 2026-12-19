@@ -442,27 +442,37 @@ object GeminiInjector {
                     }
                   }
 
-                  // 2. Geometry-based top bar detection (strictly outside sidebar)
+                  // 2. Geometry-based top bar detection (full-width OR floating top-strip elements outside sidebar & chat scroller)
                   const sidebarSel = 'bard-sidenav, side-navigation-v2, mat-sidenav, .mat-drawer';
+                  const chatBodySel = 'infinite-scroller, message-content, user-query, model-response, .chat-history, .conversation-container';
                   const topCandidates = Array.from(document.querySelectorAll(
                     'header, top-bar-actions, mobile-top-bar, desktop-top-bar, bard-mode-switcher, ' +
+                    'side-nav-menu-button, [data-test-id="bard-mode-menu-button"], [data-test-id="side-nav-menu-button"], ' +
                     'button, a, [role="button"], mat-icon, .google-symbols'
                   ));
                   const taggedTopbars = new Set();
                   for (const el of topCandidates) {
-                    if (el.closest && el.closest(sidebarSel)) continue;
+                    if (el.closest && (el.closest(sidebarSel) || el.closest(chatBodySel))) continue;
                     const er = el.getBoundingClientRect();
-                    if (er.width <= 0 || er.height <= 0 || er.top < -8 || er.top > 72 || er.bottom > 110) continue;
+                    if (er.width <= 0 || er.height <= 0 || er.top < -8 || er.top > 76 || er.bottom > 120) continue;
 
                     let cur = el;
-                    let bestTopbar = null;
+                    let bestTopbar = el;
                     for (let depth = 0; depth < 8 && cur && cur !== document.body && cur !== document.documentElement; depth++, cur = cur.parentElement) {
                       if (cur.closest && cur.closest(sidebarSel)) break;
-                      if (cur.querySelector && (cur.querySelector('message-content, user-query, model-response, rich-textarea, infinite-scroller') || cur.tagName === 'MAIN' || cur.tagName === 'CHAT-WINDOW' || cur.tagName === 'CHAT-APP')) {
+                      const tag = cur.tagName || '';
+                      if (
+                        tag === 'MAIN' ||
+                        tag === 'CHAT-WINDOW' ||
+                        tag === 'CHAT-APP' ||
+                        tag === 'BARD-SIDENAV-CONTENT' ||
+                        tag === 'BARD-SIDENAV-CONTAINER' ||
+                        (cur.querySelector && cur.querySelector('message-content, user-query, model-response, rich-textarea, infinite-scroller'))
+                      ) {
                         break;
                       }
                       const r = cur.getBoundingClientRect();
-                      if (r.top <= 20 && r.height >= 36 && r.height <= 110 && r.width >= vw * 0.7) {
+                      if (r.top <= 28 && r.height >= 28 && r.height <= 120) {
                         bestTopbar = cur;
                       }
                     }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 9,
-  "versionName": "1.6.2",
+  "versionCode": 10,
+  "versionName": "1.6.3",
   "apkUrl": "https://uifixer.vercel.app/downloads/Gemini-Fixer.apk",
-  "releaseNotes": "Added privacy blur in Android Recent Apps switcher (GPU RenderEffect blur + theme-matched frosted veil)."
+  "releaseNotes": "Fixed hiding of floating topbar menu button and Gemini mode switcher during scroll down."
 }

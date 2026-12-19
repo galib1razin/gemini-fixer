@@ -8,7 +8,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Color
+import android.graphics.RenderEffect
+import android.graphics.Shader
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.Message
@@ -53,6 +56,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navHost: TextView
     private lateinit var progressBar: ProgressBar
     private lateinit var fabSettings: TextView
+    private lateinit var recentBlurOverlay: View
     private lateinit var lockOverlay: LinearLayout
     private lateinit var txtLockTitle: TextView
     private lateinit var txtLockSubtitle: TextView
@@ -137,6 +141,7 @@ class MainActivity : AppCompatActivity() {
         navHost = findViewById(R.id.nav_host)
         progressBar = findViewById(R.id.progress_bar)
         fabSettings = findViewById(R.id.fab_settings)
+        recentBlurOverlay = findViewById(R.id.recent_blur_overlay)
         lockOverlay = findViewById(R.id.lock_overlay)
         txtLockTitle = findViewById(R.id.txt_lock_title)
         txtLockSubtitle = findViewById(R.id.txt_lock_subtitle)
@@ -488,6 +493,13 @@ class MainActivity : AppCompatActivity() {
         window.statusBarColor = barColor
         window.navigationBarColor = barColor
         findViewById<View>(R.id.root_container).setBackgroundColor(barColor)
+        recentBlurOverlay.setBackgroundColor(
+            when (effectiveTheme) {
+                "sepia" -> Color.parseColor("#CCF4ECD8")
+                "midnight" -> Color.parseColor("#C80A0E17")
+                else -> Color.parseColor("#C8131314")
+            }
+        )
         lockOverlay.setBackgroundColor(barColor)
         txtLockTitle.setTextColor(if (lightIcons) Color.parseColor("#382C1E") else Color.parseColor("#E5ECF6"))
         txtLockSubtitle.setTextColor(if (lightIcons) Color.parseColor("#6C5A44") else Color.parseColor("#93A4BC"))
@@ -718,8 +730,36 @@ class MainActivity : AppCompatActivity() {
         prompt.authenticate(info)
     }
 
+    private fun setRecentAppsBlur(blurred: Boolean) {
+        if (blurred) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                webView.setRenderEffect(
+                    RenderEffect.createBlurEffect(42f, 42f, Shader.TileMode.CLAMP)
+                )
+            }
+            if (!isLocked) {
+                recentBlurOverlay.visibility = View.VISIBLE
+            }
+        } else {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                webView.setRenderEffect(null)
+            }
+            recentBlurOverlay.visibility = View.GONE
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            setRecentAppsBlur(false)
+        } else if (activeSheet?.isShowing != true && !isBiometricPromptActive && !ignoreNextLock) {
+            setRecentAppsBlur(true)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        setRecentAppsBlur(false)
         if (ignoreNextLock) {
             ignoreNextLock = false
             return
@@ -750,6 +790,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onPause() {
         super.onPause()
+        if (!ignoreNextLock && activeSheet?.isShowing != true && !isBiometricPromptActive) {
+            setRecentAppsBlur(true)
+        }
         CookieManager.getInstance().flush()
     }
 

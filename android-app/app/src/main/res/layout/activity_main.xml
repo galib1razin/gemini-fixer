@@ -86,6 +86,16 @@
         android:layout_height="0dp"
         android:visibility="gone" />
 
+    <!-- Privacy veil shown in Recent Apps (pairs with RenderEffect blur on Android 12+) -->
+    <View
+        android:id="@+id/recent_blur_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#B80A0E17"
+        android:clickable="false"
+        android:focusable="false"
+        android:visibility="gone" />
+
     <!-- Full-screen Biometric Lock Overlay -->
     <LinearLayout
         android:id="@+id/lock_overlay"

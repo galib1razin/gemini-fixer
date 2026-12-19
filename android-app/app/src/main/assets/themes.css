@@ -1,0 +1,353 @@
+/* ==========================================================================
+   Gemini Fixer — Typography & Themes for gemini.google.com
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Typography (English & Bangla via @font-face unicode-range + size-adjust)
+   -------------------------------------------------------------------------- */
+
+/* Override Google / Material text typeface tokens (never touches icon fonts) */
+html[data-gf-enabled="true"][data-gf-custom-font="true"] {
+  --gem-sys-typography-font-family: var(--gf-font-family) !important;
+  --gm3-ref-typeface-plain: var(--gf-font-family) !important;
+  --gm3-ref-typeface-brand: var(--gf-font-family) !important;
+  --mdc-typography-font-family: var(--gf-font-family) !important;
+  --mat-app-font-family: var(--gf-font-family) !important;
+}
+
+/* Apply to text/prose containers only — never to generic <span> or icon elements */
+html[data-gf-enabled="true"][data-gf-custom-font="true"] body,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] .markdown,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] message-content,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] .query-text,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] .query-text-line,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] .conversation-title,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] rich-textarea,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] .ql-editor,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] textarea,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] p,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] li,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] blockquote,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] td,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] th,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] h1,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] h2,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] h3,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] h4,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] h5,
+html[data-gf-enabled="true"][data-gf-custom-font="true"] h6 {
+  font-family: var(--gf-font-family) !important;
+}
+
+/* Preserve monospace font inside code blocks */
+html[data-gf-enabled="true"] code,
+html[data-gf-enabled="true"] pre,
+html[data-gf-enabled="true"] pre span,
+html[data-gf-enabled="true"] code span,
+html[data-gf-enabled="true"] kbd,
+html[data-gf-enabled="true"] .code-block code {
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
+}
+
+/* Font Sizing — Chat messages, markdown content, and composer */
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown p,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown li,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown blockquote,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown td,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown th,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] message-content,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] message-content p,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] message-content li,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] user-query .query-text,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] user-query .query-text-line,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .ql-editor,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .ql-editor p,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] rich-textarea textarea {
+  font-size: var(--gf-en-size) !important;
+  line-height: var(--gf-line-height) !important;
+}
+
+/* Proportional Headings inside chat responses */
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown h1,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] message-content h1 {
+  font-size: calc(var(--gf-en-size) * 1.55) !important;
+  line-height: 1.3 !important;
+}
+
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown h2,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] message-content h2 {
+  font-size: calc(var(--gf-en-size) * 1.32) !important;
+  line-height: 1.35 !important;
+}
+
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown h3,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] message-content h3 {
+  font-size: calc(var(--gf-en-size) * 1.16) !important;
+  line-height: 1.4 !important;
+}
+
+html[data-gf-enabled="true"][data-gf-custom-size="true"] .markdown h4,
+html[data-gf-enabled="true"][data-gf-custom-size="true"] message-content h4 {
+  font-size: calc(var(--gf-en-size) * 1.05) !important;
+  line-height: 1.45 !important;
+}
+
+/* ==========================================================================
+   2. Theme: SEPIA (Warm Paper)
+   ========================================================================== */
+
+html[data-gf-enabled="true"][data-gf-theme="sepia"] {
+  color-scheme: light !important;
+
+  --gf-bg: #f4ecd8;
+  --gf-bg-sidebar: #eae0c7;
+  --gf-bg-surface: #fbf5e6;
+  --gf-bg-surface-high: #e6dac0;
+  --gf-bg-bubble: #e9dec4;
+  --gf-bg-code: #ebe1c8;
+  --gf-bg-code-header: #dfd3b5;
+  --gf-text: #382c1e;
+  --gf-text-muted: #6c5a44;
+  --gf-accent: #8f5324;
+  --gf-accent-soft: rgba(143, 83, 36, 0.14);
+  --gf-border: #d7c9a8;
+
+  /* Override Gemini / Google Material 3 Tokens */
+  --gem-sys-color--surface: var(--gf-bg) !important;
+  --gem-sys-color--surface-dim: var(--gf-bg-sidebar) !important;
+  --gem-sys-color--surface-bright: var(--gf-bg-surface) !important;
+  --gem-sys-color--surface-container-lowest: var(--gf-bg-surface) !important;
+  --gem-sys-color--surface-container-low: var(--gf-bg-sidebar) !important;
+  --gem-sys-color--surface-container: var(--gf-bg-surface) !important;
+  --gem-sys-color--surface-container-high: var(--gf-bg-surface-high) !important;
+  --gem-sys-color--surface-container-highest: var(--gf-bg-code-header) !important;
+  --gem-sys-color--on-surface: var(--gf-text) !important;
+  --gem-sys-color--on-surface-variant: var(--gf-text-muted) !important;
+  --gem-sys-color--outline: var(--gf-border) !important;
+  --gem-sys-color--outline-variant: var(--gf-border) !important;
+  --gem-sys-color--primary: var(--gf-accent) !important;
+  --gem-sys-color--secondary-container: var(--gf-bg-surface-high) !important;
+  --gem-sys-color--on-secondary-container: var(--gf-text) !important;
+
+  --gm3-sys-color-background: var(--gf-bg) !important;
+  --gm3-sys-color-surface: var(--gf-bg) !important;
+  --gm3-sys-color-surface-container: var(--gf-bg-surface) !important;
+  --gm3-sys-color-surface-container-low: var(--gf-bg-sidebar) !important;
+  --gm3-sys-color-surface-container-high: var(--gf-bg-surface-high) !important;
+  --gm3-sys-color-surface-container-highest: var(--gf-bg-code-header) !important;
+  --gm3-sys-color-on-surface: var(--gf-text) !important;
+  --gm3-sys-color-on-surface-variant: var(--gf-text-muted) !important;
+  --gm3-sys-color-outline: var(--gf-border) !important;
+  --gm3-sys-color-outline-variant: var(--gf-border) !important;
+  --gm3-sys-color-primary: var(--gf-accent) !important;
+  --bard-color-surface: var(--gf-bg) !important;
+  --bard-color-sidenav-background: var(--gf-bg-sidebar) !important;
+  --bard-color-on-surface: var(--gf-text) !important;
+}
+
+/* ==========================================================================
+   3. Theme: MIDNIGHT DARK (Deep OLED Navy)
+   ========================================================================== */
+
+html[data-gf-enabled="true"][data-gf-theme="midnight"] {
+  color-scheme: dark !important;
+
+  --gf-bg: #0a0e17;
+  --gf-bg-sidebar: #060910;
+  --gf-bg-surface: #111827;
+  --gf-bg-surface-high: #192235;
+  --gf-bg-bubble: #162033;
+  --gf-bg-code: #0d1320;
+  --gf-bg-code-header: #151e30;
+  --gf-text: #e5ecf6;
+  --gf-text-muted: #93a4bc;
+  --gf-accent: #60a5fa;
+  --gf-accent-soft: rgba(96, 165, 250, 0.16);
+  --gf-border: #1e293b;
+
+  /* Override Gemini / Google Material 3 Tokens */
+  --gem-sys-color--surface: var(--gf-bg) !important;
+  --gem-sys-color--surface-dim: var(--gf-bg-sidebar) !important;
+  --gem-sys-color--surface-bright: var(--gf-bg-surface-high) !important;
+  --gem-sys-color--surface-container-lowest: var(--gf-bg-sidebar) !important;
+  --gem-sys-color--surface-container-low: var(--gf-bg-sidebar) !important;
+  --gem-sys-color--surface-container: var(--gf-bg-surface) !important;
+  --gem-sys-color--surface-container-high: var(--gf-bg-surface-high) !important;
+  --gem-sys-color--surface-container-highest: var(--gf-bg-code-header) !important;
+  --gem-sys-color--on-surface: var(--gf-text) !important;
+  --gem-sys-color--on-surface-variant: var(--gf-text-muted) !important;
+  --gem-sys-color--outline: var(--gf-border) !important;
+  --gem-sys-color--outline-variant: var(--gf-border) !important;
+  --gem-sys-color--primary: var(--gf-accent) !important;
+  --gem-sys-color--secondary-container: var(--gf-bg-surface-high) !important;
+  --gem-sys-color--on-secondary-container: var(--gf-text) !important;
+
+  --gm3-sys-color-background: var(--gf-bg) !important;
+  --gm3-sys-color-surface: var(--gf-bg) !important;
+  --gm3-sys-color-surface-container: var(--gf-bg-surface) !important;
+  --gm3-sys-color-surface-container-low: var(--gf-bg-sidebar) !important;
+  --gm3-sys-color-surface-container-high: var(--gf-bg-surface-high) !important;
+  --gm3-sys-color-surface-container-highest: var(--gf-bg-code-header) !important;
+  --gm3-sys-color-on-surface: var(--gf-text) !important;
+  --gm3-sys-color-on-surface-variant: var(--gf-text-muted) !important;
+  --gm3-sys-color-outline: var(--gf-border) !important;
+  --gm3-sys-color-outline-variant: var(--gf-border) !important;
+  --gm3-sys-color-primary: var(--gf-accent) !important;
+  --bard-color-surface: var(--gf-bg) !important;
+  --bard-color-sidenav-background: var(--gf-bg-sidebar) !important;
+  --bard-color-on-surface: var(--gf-text) !important;
+}
+
+/* ==========================================================================
+   4. Shared Structural Theme Application (Sepia & Midnight)
+   ========================================================================== */
+
+html[data-gf-enabled="true"][data-gf-theme] body,
+html[data-gf-enabled="true"][data-gf-theme] chat-app,
+html[data-gf-enabled="true"][data-gf-theme] chat-window,
+html[data-gf-enabled="true"][data-gf-theme] .chat-container,
+html[data-gf-enabled="true"][data-gf-theme] main,
+html[data-gf-enabled="true"][data-gf-theme] .mat-drawer-content,
+html[data-gf-enabled="true"][data-gf-theme] .content-container {
+  background-color: var(--gf-bg) !important;
+  color: var(--gf-text) !important;
+}
+
+/* Sidebar / Navigation drawer */
+html[data-gf-enabled="true"][data-gf-theme] bard-sidenav,
+html[data-gf-enabled="true"][data-gf-theme] side-navigation-v2,
+html[data-gf-enabled="true"][data-gf-theme] .sidenav-with-history-container,
+html[data-gf-enabled="true"][data-gf-theme] .mat-drawer {
+  background-color: var(--gf-bg-sidebar) !important;
+  color: var(--gf-text) !important;
+  border-color: var(--gf-border) !important;
+}
+
+/* Top bar / Header */
+html[data-gf-enabled="true"][data-gf-theme] top-bar-actions,
+html[data-gf-enabled="true"][data-gf-theme] bard-mode-switcher,
+html[data-gf-enabled="true"][data-gf-theme] header {
+  background-color: transparent !important;
+  color: var(--gf-text) !important;
+}
+
+/* Input area / Prompt composer */
+html[data-gf-enabled="true"][data-gf-theme] .input-area-container,
+html[data-gf-enabled="true"][data-gf-theme] input-container,
+html[data-gf-enabled="true"][data-gf-theme] .bottom-container {
+  background: var(--gf-bg) !important;
+}
+
+html[data-gf-enabled="true"][data-gf-theme] input-area-v2,
+html[data-gf-enabled="true"][data-gf-theme] .text-input-field,
+html[data-gf-enabled="true"][data-gf-theme] .input-area {
+  background-color: var(--gf-bg-surface) !important;
+  border-color: var(--gf-border) !important;
+  color: var(--gf-text) !important;
+}
+
+html[data-gf-enabled="true"][data-gf-theme] .ql-editor,
+html[data-gf-enabled="true"][data-gf-theme] .ql-editor p,
+html[data-gf-enabled="true"][data-gf-theme] rich-textarea textarea {
+  color: var(--gf-text) !important;
+  caret-color: var(--gf-accent) !important;
+}
+
+html[data-gf-enabled="true"][data-gf-theme] .ql-editor.ql-blank::before {
+  color: var(--gf-text-muted) !important;
+}
+
+/* User message bubble */
+html[data-gf-enabled="true"][data-gf-theme] .user-query-bubble-with-background,
+html[data-gf-enabled="true"][data-gf-theme] user-query-content .query-content {
+  background-color: var(--gf-bg-bubble) !important;
+  color: var(--gf-text) !important;
+}
+
+/* AI response text */
+html[data-gf-enabled="true"][data-gf-theme] model-response,
+html[data-gf-enabled="true"][data-gf-theme] message-content,
+html[data-gf-enabled="true"][data-gf-theme] .markdown,
+html[data-gf-enabled="true"][data-gf-theme] .markdown p,
+html[data-gf-enabled="true"][data-gf-theme] .markdown li,
+html[data-gf-enabled="true"][data-gf-theme] .markdown h1,
+html[data-gf-enabled="true"][data-gf-theme] .markdown h2,
+html[data-gf-enabled="true"][data-gf-theme] .markdown h3,
+html[data-gf-enabled="true"][data-gf-theme] .markdown h4,
+html[data-gf-enabled="true"][data-gf-theme] .markdown strong,
+html[data-gf-enabled="true"][data-gf-theme] .markdown b {
+  color: var(--gf-text) !important;
+}
+
+/* Links */
+html[data-gf-enabled="true"][data-gf-theme] .markdown a,
+html[data-gf-enabled="true"][data-gf-theme] message-content a {
+  color: var(--gf-accent) !important;
+}
+
+/* Blockquotes & Tables */
+html[data-gf-enabled="true"][data-gf-theme] .markdown blockquote {
+  border-left-color: var(--gf-accent) !important;
+  background-color: var(--gf-accent-soft) !important;
+  color: var(--gf-text) !important;
+  border-radius: 0 8px 8px 0;
+  padding: 6px 14px;
+}
+
+html[data-gf-enabled="true"][data-gf-theme] .markdown table,
+html[data-gf-enabled="true"][data-gf-theme] .markdown th,
+html[data-gf-enabled="true"][data-gf-theme] .markdown td {
+  border-color: var(--gf-border) !important;
+}
+
+html[data-gf-enabled="true"][data-gf-theme] .markdown th {
+  background-color: var(--gf-bg-surface-high) !important;
+}
+
+/* Code blocks & Inline code */
+html[data-gf-enabled="true"][data-gf-theme] code-block,
+html[data-gf-enabled="true"][data-gf-theme] .code-block,
+html[data-gf-enabled="true"][data-gf-theme] pre {
+  background-color: var(--gf-bg-code) !important;
+  border-color: var(--gf-border) !important;
+  color: var(--gf-text) !important;
+}
+
+html[data-gf-enabled="true"][data-gf-theme] .code-block-decoration,
+html[data-gf-enabled="true"][data-gf-theme] code-block .header {
+  background-color: var(--gf-bg-code-header) !important;
+  color: var(--gf-text-muted) !important;
+  border-bottom-color: var(--gf-border) !important;
+}
+
+html[data-gf-enabled="true"][data-gf-theme] :not(pre) > code {
+  background-color: var(--gf-bg-surface-high) !important;
+  color: var(--gf-accent) !important;
+  border-radius: 4px;
+  padding: 1px 5px;
+}
+
+/* Menus, dialogs, popovers */
+html[data-gf-enabled="true"][data-gf-theme] .mat-mdc-menu-panel,
+html[data-gf-enabled="true"][data-gf-theme] .mat-mdc-dialog-surface,
+html[data-gf-enabled="true"][data-gf-theme] .cdk-overlay-pane .mat-mdc-menu-content {
+  background-color: var(--gf-bg-surface) !important;
+  color: var(--gf-text) !important;
+  border: 1px solid var(--gf-border) !important;
+}
+
+/* Scrollbars */
+html[data-gf-enabled="true"][data-gf-theme] ::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+html[data-gf-enabled="true"][data-gf-theme] ::-webkit-scrollbar-track {
+  background: var(--gf-bg);
+}
+
+html[data-gf-enabled="true"][data-gf-theme] ::-webkit-scrollbar-thumb {
+  background: var(--gf-border);
+  border-radius: 999px;
+}

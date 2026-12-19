@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Fixer</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-dot"></div>
+        <div>
+          <h1>Gemini Fixer</h1>
+          <p class="subtitle">gemini.google.com</p>
+        </div>
+      </div>
+      <label class="switch" title="Enable or disable Gemini Fixer">
+        <input type="checkbox" id="enabledToggle" checked />
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <main class="controls" id="controlsContainer">
+      <!-- Theme Selector -->
+      <section class="card">
+        <div class="section-title">Theme</div>
+        <div class="theme-grid" role="radiogroup" aria-label="Theme">
+          <button type="button" class="theme-btn" data-theme="default">
+            <span class="swatch swatch-default"></span>
+            <span class="theme-label">Default</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme="sepia">
+            <span class="swatch swatch-sepia"></span>
+            <span class="theme-label">Sepia</span>
+          </button>
+          <button type="button" class="theme-btn" data-theme="midnight">
+            <span class="swatch swatch-midnight"></span>
+            <span class="theme-label">Midnight Dark</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- English Font -->
+      <section class="card">
+        <div class="row-between">
+          <div class="section-title">English Font</div>
+          <span class="status-pill" id="enFontStatus">Default</span>
+        </div>
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="enFontInput"
+            list="gfFontList"
+            placeholder="Type PC font (e.g. Inter, Georgia)"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="clear-btn" id="enFontClear" title="Clear English font">&times;</button>
+        </div>
+        <div class="size-row">
+          <span class="size-label">Size</span>
+          <button type="button" class="step-btn" id="enSizeDec" aria-label="Decrease English font size">&minus;</button>
+          <input type="range" id="enSizeRange" min="12" max="28" step="1" value="16" />
+          <button type="button" class="step-btn" id="enSizeInc" aria-label="Increase English font size">+</button>
+          <span class="size-value" id="enSizeValue">16px</span>
+        </div>
+      </section>
+
+      <!-- Bangla Font -->
+      <section class="card">
+        <div class="row-between">
+          <div class="section-title">Bangla Font <span class="bn-tag">বাংলা</span></div>
+          <span class="status-pill" id="bnFontStatus">Default</span>
+        </div>
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="bnFontInput"
+            list="gfFontList"
+            placeholder="Type PC font (e.g. Kalpurush, SolaimanLipi)"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="button" class="clear-btn" id="bnFontClear" title="Clear Bangla font">&times;</button>
+        </div>
+        <div class="size-row">
+          <span class="size-label">Size</span>
+          <button type="button" class="step-btn" id="bnSizeDec" aria-label="Decrease Bangla font size">&minus;</button>
+          <input type="range" id="bnSizeRange" min="12" max="32" step="1" value="18" />
+          <button type="button" class="step-btn" id="bnSizeInc" aria-label="Increase Bangla font size">+</button>
+          <span class="size-value" id="bnSizeValue">18px</span>
+        </div>
+      </section>
+
+      <!-- Line Height -->
+      <section class="card compact">
+        <div class="size-row">
+          <span class="size-label wide">Line Height</span>
+          <input type="range" id="lineHeightRange" min="1.3" max="2.2" step="0.05" value="1.65" />
+          <span class="size-value" id="lineHeightValue">1.65</span>
+        </div>
+      </section>
+
+      <!-- Live Preview -->
+      <section class="preview-card" id="previewCard" data-preview-theme="default">
+        <div class="preview-label">Live Preview</div>
+        <div class="preview-text" id="previewText">
+          Hello Gemini! English and বাংলা text scale and render independently.
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span class="font-count" id="fontCount">Checking PC fonts...</span>
+      <button type="button" class="reset-btn" id="resetBtn">Reset</button>
+    </footer>
+  </div>
+
+  <datalist id="gfFontList"></datalist>
+
+  <script src="defaults.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

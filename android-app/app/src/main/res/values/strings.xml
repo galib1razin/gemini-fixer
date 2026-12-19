@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gemini Fixer</string>
+    <string name="back_to_gemini">← Gemini</string>
+    <string name="settings_title">Gemini Fixer</string>
+    <string name="fab_desc">Open Gemini Fixer settings</string>
+</resources>

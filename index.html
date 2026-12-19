@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gemini Fixer — Android App &amp; Browser Extension</title>
+  <link rel="icon" type="image/png" href="/icons/icon128.png" />
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --bg-surface: #111827;
+      --bg-card: #162033;
+      --text: #e5ecf6;
+      --text-muted: #93a4bc;
+      --accent: #60a5fa;
+      --accent-strong: #3b82f6;
+      --accent-soft: rgba(96, 165, 250, 0.14);
+      --border: #1e293b;
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+    }
+
+    html[data-theme="sepia"] {
+      --bg: #f4ecd8;
+      --bg-surface: #fbf5e6;
+      --bg-card: #efe5cc;
+      --text: #382c1e;
+      --text-muted: #6c5a44;
+      --accent: #8f5324;
+      --accent-strong: #78421a;
+      --accent-soft: rgba(143, 83, 36, 0.12);
+      --border: #d7c9a8;
+      --green: #15803d;
+      --green-soft: rgba(21, 128, 61, 0.12);
+    }
+
+    html[data-theme="default"] {
+      --bg: #131314;
+      --bg-surface: #1e1f20;
+      --bg-card: #242628;
+      --text: #e3e3e3;
+      --text-muted: #a8abb0;
+      --accent: #a8c7fa;
+      --accent-strong: #7cacf8;
+      --accent-soft: rgba(168, 199, 250, 0.14);
+      --border: #33363a;
+      --green: #6dd58c;
+      --green-soft: rgba(109, 213, 140, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .wrap {
+      max-width: 940px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Top Nav */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 44px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+    }
+
+    .brand-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .theme-pill {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .theme-pill.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto;
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    /* Download Cards */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-bottom: 36px;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      letter-spacing: 0.02em;
+    }
+
+    .card h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .meta-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .meta-list li::before {
+      content: "✓ ";
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: var(--accent-strong);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+    }
+
+    .sub-link {
+      display: block;
+      text-align: center;
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .sub-link:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* Preview Banner */
+    .preview {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 36px;
+    }
+
+    .preview-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .preview-sample {
+      font-size: 17px;
+      line-height: 1.7;
+    }
+
+    /* Install Steps */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-bottom: 40px;
+    }
+
+    .steps-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .steps-box h3 {
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+
+    .steps-box ol {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      background: var(--bg-card);
+      color: var(--accent);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      padding-top: 22px;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <img src="/icons/icon128.png" alt="Gemini Fixer" />
+        <div>
+          <div class="brand-title">Gemini Fixer</div>
+          <div class="brand-sub">gemini.google.com Typography &amp; Themes</div>
+        </div>
+      </a>
+
+      <div class="theme-switcher" role="group" aria-label="Preview Theme">
+        <button class="theme-pill" data-set-theme="default">Default</button>
+        <button class="theme-pill" data-set-theme="sepia">Sepia</button>
+        <button class="theme-pill active" data-set-theme="midnight">Midnight</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="badge">v1.0.0 · Android App &amp; Browser Extension</div>
+      <h1>Better English &amp; বাংলা Reading on Gemini</h1>
+      <p>
+        Log in to <strong>gemini.google.com</strong> with independent English &amp; Bangla fonts,
+        separate font sizing, custom <code>.ttf</code>/<code>.otf</code> font import, and comfortable
+        <strong>Sepia</strong> &amp; <strong>Midnight Dark</strong> themes.
+      </p>
+    </section>
+
+    <section class="download-grid">
+      <!-- Android App Card -->
+      <article class="card">
+        <div>
+          <div class="card-head">
+            <div class="card-icon">Aa</div>
+            <span class="pill">Android 7.0+</span>
+          </div>
+          <div style="margin-top: 14px;">
+            <h2>Android App (APK)</h2>
+            <p>Standalone Gemini wrapper with Google Sign-In and a floating <strong>Aa</strong> settings sheet.</p>
+            <ul class="meta-list">
+              <li>Sign in to your Google account directly in-app</li>
+              <li>Import any custom <code>.ttf</code> / <code>.otf</code> Bangla or English font</li>
+              <li>Sepia &amp; Midnight themes with matching status bar</li>
+              <li>Voice input, image uploads &amp; file downloads</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="/downloads/Gemini-Fixer.apk" download="Gemini-Fixer.apk">
+            ⬇ Download Gemini-Fixer.apk
+          </a>
+          <a class="sub-link" href="https://github.com/galib1razin/gemini-fixer/releases/latest/download/Gemini-Fixer.apk" target="_blank" rel="noopener">
+            Mirror: GitHub Releases
+          </a>
+        </div>
+      </article>
+
+      <!-- Browser Extension Card -->
+      <article class="card">
+        <div>
+          <div class="card-head">
+            <div class="card-icon">🧩</div>
+            <span class="pill">Chrome · Brave · Edge · Arc</span>
+          </div>
+          <div style="margin-top: 14px;">
+            <h2>Browser Extension (ZIP)</h2>
+            <p>Lightweight Manifest V3 extension for desktop Chromium browsers with live PC font detection.</p>
+            <ul class="meta-list">
+              <li>Auto-detects installed PC fonts via <code>fontSettings</code></li>
+              <li>Separate English (12–28px) &amp; Bangla (12–32px) sizing</li>
+              <li>Instant live preview without reloading Gemini</li>
+              <li>Zero tracking — runs 100% locally in your browser</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <a class="btn-primary" href="/downloads/gemini-fixer-extension.zip" download="gemini-fixer-extension.zip">
+            ⬇ Download Extension (.zip)
+          </a>
+          <a class="sub-link" href="https://github.com/galib1razin/gemini-fixer" target="_blank" rel="noopener">
+            View Source on GitHub
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <section class="preview">
+      <div class="preview-tag">Live Theme Preview · Switch themes at top right</div>
+      <div class="preview-sample">
+        Hello Gemini! Mixed English and <strong>বাংলা</strong> text scales cleanly with independent
+        <code>@font-face</code> unicode-range &amp; <code>size-adjust</code> rules — without breaking
+        code blocks or Material icons.
+      </div>
+    </section>
+
+    <section class="steps-grid">
+      <div class="steps-box">
+        <h3>Install on Android</h3>
+        <ol>
+          <li>Tap <strong>Download Gemini-Fixer.apk</strong> above.</li>
+          <li>Open the downloaded APK and allow <em>Install unknown apps</em> if prompted.</li>
+          <li>Launch <strong>Gemini Fixer</strong>, sign in to Google, and tap the floating <strong>Aa</strong> button to customize fonts &amp; themes.</li>
+        </ol>
+      </div>
+
+      <div class="steps-box">
+        <h3>Install Browser Extension</h3>
+        <ol>
+          <li>Download and unzip <code>gemini-fixer-extension.zip</code>.</li>
+          <li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li>
+          <li>Click <strong>Load unpacked</strong> and select the unzipped folder.</li>
+          <li>Visit <code>gemini.google.com</code> and click the Gemini Fixer toolbar icon.</li>
+        </ol>
+      </div>
+    </section>
+
+    <footer>
+      Gemini Fixer · <a href="https://github.com/galib1razin/gemini-fixer" target="_blank" rel="noopener">github.com/galib1razin/gemini-fixer</a>
+    </footer>
+  </div>
+
+  <script>
+    const pills = document.querySelectorAll('[data-set-theme]');
+    pills.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.getAttribute('data-set-theme');
+        document.documentElement.setAttribute('data-theme', theme);
+        pills.forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+  </script>
+</body>
+</html>

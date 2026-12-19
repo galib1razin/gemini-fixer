@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "Gemini Fixer",
+  "version": "1.0.0",
+  "description": "Customize gemini.google.com with separate English & Bangla local fonts, independent font sizes, and Sepia / Midnight Dark themes.",
+  "permissions": [
+    "storage",
+    "fontSettings"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "Gemini Fixer",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*"
+      ],
+      "css": [
+        "src/themes.css"
+      ],
+      "js": [
+        "src/defaults.js",
+        "src/content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

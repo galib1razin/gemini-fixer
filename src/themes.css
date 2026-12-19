@@ -462,6 +462,36 @@ html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .bottom-container {
   overflow: hidden !important;
 }
 
+/* Remove top/bottom fade scrims & CSS scroll masks while bars are hidden */
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] infinite-scroller,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] chat-window,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] chat-window-content,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .chat-history,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .chat-history-scroll-container,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .content-container,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] main {
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
+}
+
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] chat-window::before,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] chat-window::after,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] chat-window-content::before,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] chat-window-content::after,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] infinite-scroller::before,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] infinite-scroller::after,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .chat-history::before,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .chat-history::after,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .top-gradient,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .header-gradient,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] [class*="gradient-overlay"],
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] [class*="top-scrim"] {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  background: none !important;
+  background-image: none !important;
+}
+
 /* ==========================================================================
    7. Hide "Get App" Promo Banner/Button
    ========================================================================== */

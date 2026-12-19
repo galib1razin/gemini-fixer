@@ -481,6 +481,23 @@ object GeminiInjector {
                       bestTopbar.setAttribute('data-gf-role', 'topbar');
                     }
                   }
+
+                  // 3. Also tag any top fade/gradient scrim overlay divs (even with no buttons/text)
+                  const allDivs = document.querySelectorAll('div, section');
+                  for (const el of allDivs) {
+                    if (el.hasAttribute('data-gf-role')) continue;
+                    if (el.closest && el.closest(sidebarSel)) continue;
+                    const r = el.getBoundingClientRect();
+                    if (r.top > 20 || r.height < 12 || r.height > 150 || r.width < vw * 0.65) continue;
+                    if (el.querySelector && el.querySelector('message-content, user-query, model-response, rich-textarea, infinite-scroller')) continue;
+                    const cs = window.getComputedStyle(el);
+                    const hasGrad = (cs.backgroundImage && cs.backgroundImage.includes('gradient')) ||
+                      (cs.maskImage && cs.maskImage !== 'none') ||
+                      (cs.webkitMaskImage && cs.webkitMaskImage !== 'none');
+                    if (hasGrad && (cs.position === 'fixed' || cs.position === 'absolute' || cs.position === 'sticky' || cs.pointerEvents === 'none')) {
+                      el.setAttribute('data-gf-role', 'topbar');
+                    }
+                  }
                 } catch (_) {}
               }
 

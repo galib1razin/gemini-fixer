@@ -1,6 +1,6 @@
 {
-  "versionCode": 11,
-  "versionName": "1.6.4",
+  "versionCode": 12,
+  "versionName": "1.6.5",
   "apkUrl": "https://uifixer.vercel.app/downloads/Gemini-Fixer.apk",
-  "releaseNotes": "Removed the leftover faded top gradient scrim and scroll mask when topbar is hidden during scroll."
+  "releaseNotes": "Collapsed the remaining plain topbar spacer box and top offset on the chat scroller when bars hide during scroll."
 }

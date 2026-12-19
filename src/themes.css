@@ -430,18 +430,30 @@ html[data-gf-enabled="true"][data-gf-bars-hidden="true"] desktop-top-bar,
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] mobile-top-bar,
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .top-bar,
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .mobile-header {
-  transform: translateY(-110%) !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-  flex: 0 0 0px !important;
-  max-height: 0 !important;
-  min-height: 0 !important;
+  display: none !important;
   height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  flex: 0 0 0px !important;
   padding: 0 !important;
   margin: 0 !important;
   border: 0 !important;
   overflow: hidden !important;
+}
+
+/* Remove reserved top offset on chat scroller & wrappers while bars are hidden */
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] [data-gf-role="chat-offset"],
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] bard-sidenav-content,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] chat-window,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] chat-window-content,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] infinite-scroller,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .chat-history,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .chat-history-scroll-container,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .content-container,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] main {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+  top: 0 !important;
 }
 
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] [data-gf-role="textbar"],

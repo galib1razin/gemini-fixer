@@ -498,6 +498,39 @@ object GeminiInjector {
                       el.setAttribute('data-gf-role', 'topbar');
                     }
                   }
+
+                  // 4. Eliminate any plain spacer sibling or top-offset pushing the chat scroller down
+                  const scroller = document.querySelector(
+                    'infinite-scroller, .chat-history-scroll-container, chat-window-content, .chat-history'
+                  );
+                  if (scroller) {
+                    const sr = scroller.getBoundingClientRect();
+                    if (sr.top > 12) {
+                      let cur = scroller;
+                      for (let depth = 0; depth < 8 && cur && cur !== document.body && cur !== document.documentElement; depth++, cur = cur.parentElement) {
+                        const cs = window.getComputedStyle(cur);
+                        const pt = parseFloat(cs.paddingTop) || 0;
+                        const mt = parseFloat(cs.marginTop) || 0;
+                        const topVal = parseFloat(cs.top) || 0;
+                        if (pt > 8 || mt > 8 || (cs.position !== 'static' && topVal > 8)) {
+                          cur.setAttribute('data-gf-role', 'chat-offset');
+                        }
+                        // Tag any previous sibling sitting right above this container (e.g. plain header box / spacer)
+                        let prev = cur.previousElementSibling;
+                        while (prev) {
+                          if (!prev.closest || !prev.closest(sidebarSel)) {
+                            const pr = prev.getBoundingClientRect();
+                            if (pr.height >= 16 && pr.height <= 130 && pr.top <= 24 && pr.bottom <= sr.top + 8) {
+                              if (!prev.querySelector || !prev.querySelector('message-content, user-query, model-response, rich-textarea, infinite-scroller')) {
+                                prev.setAttribute('data-gf-role', 'topbar');
+                              }
+                            }
+                          }
+                          prev = prev.previousElementSibling;
+                        }
+                      }
+                    }
+                  }
                 } catch (_) {}
               }
 

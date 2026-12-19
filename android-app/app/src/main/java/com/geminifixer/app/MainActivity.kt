@@ -33,6 +33,8 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import java.io.File
@@ -51,12 +53,19 @@ class MainActivity : AppCompatActivity() {
     private lateinit var navHost: TextView
     private lateinit var progressBar: ProgressBar
     private lateinit var fabSettings: TextView
+    private lateinit var lockOverlay: LinearLayout
+    private lateinit var txtLockTitle: TextView
+    private lateinit var txtLockSubtitle: TextView
 
     private var currentSettings: FixerSettings = FixerSettings()
     private var activeSheet: SettingsSheetDialog? = null
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
     private var pendingAudioPermissionRequest: PermissionRequest? = null
     private var pendingFontImportTarget: String? = null // "en" or "bn"
+    private var isLocked: Boolean = false
+    private var isBiometricPromptActive: Boolean = false
+    private var ignoreNextLock: Boolean = false
+    private var hasUnlockedThisSession: Boolean = false
 
     private val baseThemesCssBase64: String by lazy {
         try {
@@ -128,6 +137,13 @@ class MainActivity : AppCompatActivity() {
         navHost = findViewById(R.id.nav_host)
         progressBar = findViewById(R.id.progress_bar)
         fabSettings = findViewById(R.id.fab_settings)
+        lockOverlay = findViewById(R.id.lock_overlay)
+        txtLockTitle = findViewById(R.id.txt_lock_title)
+        txtLockSubtitle = findViewById(R.id.txt_lock_subtitle)
+
+        findViewById<TextView>(R.id.btn_unlock).setOnClickListener {
+            triggerBiometricPrompt()
+        }
 
         findViewById<TextView>(R.id.btn_back_gemini).setOnClickListener {
             webView.loadUrl(GEMINI_URL)
@@ -368,9 +384,11 @@ class MainActivity : AppCompatActivity() {
                 this@MainActivity.filePathCallback = filePathCallback
                 return try {
                     val intent = fileChooserParams?.createIntent() ?: return false
+                    ignoreNextLock = true
                     fileChooserLauncher.launch(intent)
                     true
                 } catch (_: Exception) {
+                    ignoreNextLock = false
                     this@MainActivity.filePathCallback = null
                     false
                 }
@@ -468,6 +486,9 @@ class MainActivity : AppCompatActivity() {
         window.statusBarColor = barColor
         window.navigationBarColor = barColor
         findViewById<View>(R.id.root_container).setBackgroundColor(barColor)
+        lockOverlay.setBackgroundColor(barColor)
+        txtLockTitle.setTextColor(if (lightIcons) Color.parseColor("#382C1E") else Color.parseColor("#E5ECF6"))
+        txtLockSubtitle.setTextColor(if (lightIcons) Color.parseColor("#6C5A44") else Color.parseColor("#93A4BC"))
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = lightIcons
             isAppearanceLightNavigationBars = lightIcons
@@ -529,9 +550,11 @@ class MainActivity : AppCompatActivity() {
         val sheet = SettingsSheetDialog(
             context = this,
             initialSettings = currentSettings,
+            hasDeviceBiometrics = hasDeviceBiometrics(),
             onSettingsUpdated = { updated -> onSettingsChanged(updated) },
             onRequestFontImport = { target ->
                 pendingFontImportTarget = target
+                ignoreNextLock = true
                 fontImportLauncher.launch(arrayOf("*/*"))
             },
             onReloadGemini = { webView.reload() },
@@ -544,6 +567,10 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
+                if (isLocked) {
+                    moveTaskToBack(true)
+                    return
+                }
                 if (webView.canGoBack()) {
                     webView.goBack()
                 } else if (!isGeminiUrl(webView.url ?: "")) {
@@ -561,6 +588,108 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: Exception) {
             Toast.makeText(this, "Cannot open link", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun hasDeviceBiometrics(): Boolean {
+        val bm = BiometricManager.from(this)
+        val res = bm.canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        )
+        return res == BiometricManager.BIOMETRIC_SUCCESS
+    }
+
+    private fun shouldLockNow(): Boolean {
+        if (!currentSettings.isLockEnabled || !hasDeviceBiometrics()) return false
+        if (isLocked) return true
+
+        val timeoutMs = currentSettings.lockTimeoutMs
+        if (timeoutMs == 0L) return true // Instantly
+
+        val lastBg = FixerSettings.getLastBackgroundTs(this)
+        if (!hasUnlockedThisSession) {
+            // Cold launch: lock if no recent background timestamp or elapsed >= timeout
+            if (lastBg == 0L) return true
+            return (System.currentTimeMillis() - lastBg) >= timeoutMs
+        }
+        if (lastBg == 0L) return false
+        return (System.currentTimeMillis() - lastBg) >= timeoutMs
+    }
+
+    private fun showLockScreenAndAuthenticate() {
+        isLocked = true
+        activeSheet?.dismiss()
+        lockOverlay.visibility = View.VISIBLE
+        triggerBiometricPrompt()
+    }
+
+    private fun triggerBiometricPrompt() {
+        if (isBiometricPromptActive || !isLocked) return
+        if (!hasDeviceBiometrics()) {
+            isLocked = false
+            lockOverlay.visibility = View.GONE
+            return
+        }
+        isBiometricPromptActive = true
+        val executor = ContextCompat.getMainExecutor(this)
+        val prompt = BiometricPrompt(
+            this,
+            executor,
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    isBiometricPromptActive = false
+                    isLocked = false
+                    hasUnlockedThisSession = true
+                    FixerSettings.setLastBackgroundTs(this@MainActivity, 0L)
+                    lockOverlay.visibility = View.GONE
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    isBiometricPromptActive = false
+                    // Keep lock overlay visible so user can tap Unlock again
+                }
+
+                override fun onAuthenticationFailed() {
+                    // System prompt stays open for retry
+                }
+            }
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("Gemini Fixer")
+            .setSubtitle("Verify your identity to unlock")
+            .setAllowedAuthenticators(
+                BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                    BiometricManager.Authenticators.BIOMETRIC_WEAK or
+                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            )
+            .build()
+        prompt.authenticate(info)
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (ignoreNextLock) {
+            ignoreNextLock = false
+            return
+        }
+        if (shouldLockNow()) {
+            showLockScreenAndAuthenticate()
+        } else if (!currentSettings.isLockEnabled && isLocked) {
+            isLocked = false
+            lockOverlay.visibility = View.GONE
+        }
+    }
+
+    override fun onStop() {
+        super.onStop()
+        if (!ignoreNextLock && currentSettings.isLockEnabled && !isLocked) {
+            FixerSettings.setLastBackgroundTs(this, System.currentTimeMillis())
+            if (currentSettings.lockTimeoutMs == 0L && hasDeviceBiometrics()) {
+                isLocked = true
+                lockOverlay.visibility = View.VISIBLE
+            }
         }
     }
 

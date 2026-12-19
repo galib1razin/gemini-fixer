@@ -20,6 +20,7 @@ import java.util.Locale
 class SettingsSheetDialog(
     context: Context,
     initialSettings: FixerSettings,
+    private val hasDeviceBiometrics: Boolean,
     private val onSettingsUpdated: (FixerSettings) -> Unit,
     private val onRequestFontImport: (target: String) -> Unit,
     private val onReloadGemini: () -> Unit,
@@ -46,6 +47,10 @@ class SettingsSheetDialog(
 
     private lateinit var seekLineHeight: SeekBar
     private lateinit var txtLineHeight: TextView
+
+    private lateinit var seekLockTimeout: SeekBar
+    private lateinit var txtLockTimeout: TextView
+    private lateinit var txtLockHint: TextView
 
     private lateinit var previewBox: LinearLayout
     private lateinit var txtPreviewLabel: TextView
@@ -79,6 +84,11 @@ class SettingsSheetDialog(
 
         seekLineHeight = findViewById(R.id.seek_line_height)
         txtLineHeight = findViewById(R.id.txt_line_height)
+
+        seekLockTimeout = findViewById(R.id.seek_lock_timeout)
+        txtLockTimeout = findViewById(R.id.txt_lock_timeout)
+        txtLockHint = findViewById(R.id.txt_lock_hint)
+        seekLockTimeout.max = FixerSettings.LOCK_TIMEOUT_OPTIONS.lastIndex
 
         previewBox = findViewById(R.id.preview_box)
         txtPreviewLabel = findViewById(R.id.txt_preview_label)
@@ -157,6 +167,27 @@ class SettingsSheetDialog(
             override fun onStopTrackingTouch(sb: SeekBar?) {}
         })
 
+        findViewById<TextView>(R.id.btn_lock_dec).setOnClickListener {
+            if (!hasDeviceBiometrics) return@setOnClickListener
+            val next = (state.lockTimeoutIndex - 1).coerceIn(0, FixerSettings.LOCK_TIMEOUT_OPTIONS.lastIndex)
+            updateState(state.copy(lockTimeoutIndex = next))
+        }
+        findViewById<TextView>(R.id.btn_lock_inc).setOnClickListener {
+            if (!hasDeviceBiometrics) return@setOnClickListener
+            val next = (state.lockTimeoutIndex + 1).coerceIn(0, FixerSettings.LOCK_TIMEOUT_OPTIONS.lastIndex)
+            updateState(state.copy(lockTimeoutIndex = next))
+        }
+        seekLockTimeout.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (fromUser && hasDeviceBiometrics) {
+                    val idx = progress.coerceIn(0, FixerSettings.LOCK_TIMEOUT_OPTIONS.lastIndex)
+                    updateState(state.copy(lockTimeoutIndex = idx))
+                }
+            }
+            override fun onStartTrackingTouch(sb: SeekBar?) {}
+            override fun onStopTrackingTouch(sb: SeekBar?) {}
+        })
+
         findViewById<TextView>(R.id.btn_new_chat).setOnClickListener {
             dismiss()
             onNewChat()
@@ -166,7 +197,7 @@ class SettingsSheetDialog(
             onReloadGemini()
         }
         findViewById<TextView>(R.id.btn_reset).setOnClickListener {
-            updateState(FixerSettings())
+            updateState(FixerSettings(lockTimeoutIndex = state.lockTimeoutIndex))
         }
     }
 
@@ -233,6 +264,19 @@ class SettingsSheetDialog(
         val lhProgress = ((state.lineHeight - 1.30f) / 0.05f + 0.5f).toInt().coerceIn(0, 18)
         seekLineHeight.progress = lhProgress
         txtLineHeight.text = String.format(Locale.US, "%.2f", state.lineHeight)
+
+        seekLockTimeout.isEnabled = hasDeviceBiometrics
+        seekLockTimeout.progress = state.lockTimeoutIndex.coerceIn(0, FixerSettings.LOCK_TIMEOUT_OPTIONS.lastIndex)
+        txtLockTimeout.text = if (hasDeviceBiometrics) state.lockTimeoutLabel else "Unavailable"
+        txtLockHint.text = if (hasDeviceBiometrics) {
+            if (state.isLockEnabled) {
+                "Locks with fingerprint, face, or PIN (${state.lockTimeoutLabel})"
+            } else {
+                "No lock · Instantly · 5 sec to 6 hr"
+            }
+        } else {
+            "Set a fingerprint, face unlock, or screen PIN in Android Settings first"
+        }
 
         renderPreview()
     }

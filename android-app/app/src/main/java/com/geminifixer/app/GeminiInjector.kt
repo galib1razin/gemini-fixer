@@ -295,148 +295,256 @@ object GeminiInjector {
               dynStyle.textContent = $dynamicCssLit;
             }
 
-            // 3. Install sidebar settings trigger & scroll auto-hide once per page
+            // 3. Install sidebar settings trigger, Get App removal & scroll auto-hide once per page
             if (!window.__GF_UI_ENHANCEMENTS_INIT__) {
               window.__GF_UI_ENHANCEMENTS_INIT__ = true;
 
               const BTN_ID = 'gf-sidebar-settings-btn';
 
+              function createTuneSvg() {
+                const ns = 'http://www.w3.org/2000/svg';
+                const svg = document.createElementNS(ns, 'svg');
+                svg.setAttribute('viewBox', '0 0 24 24');
+                svg.setAttribute('aria-hidden', 'true');
+                const path = document.createElementNS(ns, 'path');
+                path.setAttribute(
+                  'd',
+                  'M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z'
+                );
+                svg.appendChild(path);
+                return svg;
+              }
+
               function findSidebarSettingsButton() {
                 const sidenav = document.querySelector(
-                  'bard-sidenav, side-navigation-v2, .sidenav-with-history-container, mat-sidenav, .mat-drawer'
+                  'bard-sidenav, side-navigation-v2, .sidenav-with-history-container, mat-sidenav, .mat-drawer, nav'
                 );
-                if (!sidenav) return null;
-
-                const candidates = Array.from(sidenav.querySelectorAll('button, a, [role="button"]'));
+                const scope = sidenav || document;
+                const candidates = Array.from(scope.querySelectorAll('button, a, [role="button"]'));
                 for (const el of candidates) {
                   if (el.id === BTN_ID) continue;
+                  const rect = el.getBoundingClientRect();
+                  if (rect.width === 0 || rect.height === 0) continue;
+
                   const testId = (el.getAttribute('data-test-id') || '').toLowerCase();
-                  const aria = (el.getAttribute('aria-label') || '').toLowerCase();
+                  const aria = (el.getAttribute('aria-label') || el.getAttribute('title') || '').toLowerCase();
                   const href = (el.getAttribute('href') || '').toLowerCase();
                   const text = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-                  const icon = el.querySelector('mat-icon, .google-symbols, .material-symbols-outlined');
+                  const icon = el.querySelector('mat-icon, .google-symbols, .material-symbols-outlined, .material-icons');
                   const iconName = icon
-                    ? ((icon.getAttribute('fonticon') || icon.textContent || '').trim().toLowerCase())
+                    ? ((icon.getAttribute('fonticon') || icon.getAttribute('data-mat-icon-name') || icon.textContent || '').trim().toLowerCase())
                     : '';
 
-                  if (
+                  const matchesSettings =
                     testId.includes('settings') ||
                     aria.includes('settings') ||
+                    aria.includes('setting') ||
                     href.includes('/settings') ||
                     iconName === 'settings' ||
                     iconName === 'settings_outlined' ||
-                    /^settings(\s*&|\s*and|\b)/.test(text)
-                  ) {
-                    return el;
+                    /^settings(\s*&|\s*and|\b)/.test(text);
+
+                  if (matchesSettings) {
+                    // Prefer buttons inside the sidebar/drawer or bottom half of screen
+                    if (sidenav && sidenav.contains(el)) return el;
+                    if (rect.top > window.innerHeight * 0.4) return el;
                   }
                 }
                 return null;
               }
 
               function ensureSidebarButton() {
-                if (document.getElementById(BTN_ID)) return;
-                const settingsBtn = findSidebarSettingsButton();
-                if (!settingsBtn || !settingsBtn.parentElement) return;
+                try {
+                  if (document.getElementById(BTN_ID)) return;
+                  const settingsBtn = findSidebarSettingsButton();
+                  if (!settingsBtn || !settingsBtn.parentElement) return;
 
-                const rect = settingsBtn.getBoundingClientRect();
-                const btnSize = Math.max(36, Math.min(48, Math.round(rect.height || 40)));
+                  const rect = settingsBtn.getBoundingClientRect();
+                  const btnSize = Math.max(36, Math.min(48, Math.round(rect.height || 40)));
 
-                const btn = document.createElement('button');
-                btn.id = BTN_ID;
-                btn.type = 'button';
-                btn.title = 'Gemini Fixer Settings';
-                btn.setAttribute('aria-label', 'Gemini Fixer Settings');
-                btn.style.width = btnSize + 'px';
-                btn.style.height = btnSize + 'px';
-                btn.innerHTML =
-                  '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-                  '<path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/>' +
-                  '</svg>';
+                  const btn = document.createElement('button');
+                  btn.id = BTN_ID;
+                  btn.type = 'button';
+                  btn.title = 'Gemini Fixer Settings';
+                  btn.setAttribute('aria-label', 'Gemini Fixer Settings');
+                  btn.style.width = btnSize + 'px';
+                  btn.style.height = btnSize + 'px';
+                  btn.appendChild(createTuneSvg());
 
-                btn.addEventListener('click', (ev) => {
-                  ev.preventDefault();
-                  ev.stopPropagation();
-                  if (window.GeminiFixerApp && typeof window.GeminiFixerApp.openSettings === 'function') {
-                    window.GeminiFixerApp.openSettings();
+                  btn.addEventListener('click', (ev) => {
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    if (window.GeminiFixerApp && typeof window.GeminiFixerApp.openSettings === 'function') {
+                      window.GeminiFixerApp.openSettings();
+                    }
+                  });
+
+                  const parent = settingsBtn.parentElement;
+                  const parentStyle = window.getComputedStyle(parent);
+                  if (parentStyle.display === 'flex' && parentStyle.flexDirection.startsWith('row')) {
+                    parent.insertBefore(btn, settingsBtn);
+                  } else {
+                    const wrap = document.createElement('div');
+                    wrap.className = 'gf-settings-row-wrap';
+                    parent.insertBefore(wrap, settingsBtn);
+                    wrap.appendChild(btn);
+                    wrap.appendChild(settingsBtn);
                   }
-                });
-
-                const parent = settingsBtn.parentElement;
-                const parentStyle = window.getComputedStyle(parent);
-                if (parentStyle.display === 'flex' && parentStyle.flexDirection.startsWith('row')) {
-                  parent.insertBefore(btn, settingsBtn);
-                } else {
-                  const wrap = document.createElement('div');
-                  wrap.className = 'gf-settings-row-wrap';
-                  parent.insertBefore(wrap, settingsBtn);
-                  wrap.appendChild(btn);
-                  wrap.appendChild(settingsBtn);
-                }
+                } catch (_) {}
               }
 
-              ensureSidebarButton();
-              const sidebarObserver = new MutationObserver(() => ensureSidebarButton());
+              function hideGetAppPromos() {
+                try {
+                  const nodes = document.querySelectorAll('a, button, [role="button"]');
+                  for (const el of nodes) {
+                    if (el.id === BTN_ID || el.getAttribute('data-gf-hidden-promo') === 'true') continue;
+                    const txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+                    const href = (el.getAttribute('href') || '').toLowerCase();
+                    const isGetApp =
+                      /^get(\s+the)?(\s+gemini)?\s+app$/i.test(txt) ||
+                      /^open\s+in\s+app$/i.test(txt) ||
+                      href.includes('play.google.com/store/apps/details?id=com.google.android.apps.bard') ||
+                      href.includes('onelink.me');
+                    if (isGetApp) {
+                      el.setAttribute('data-gf-hidden-promo', 'true');
+                      const parent = el.parentElement;
+                      if (parent && parent.children.length === 1 && parent.tagName !== 'BODY') {
+                        const pTxt = (parent.textContent || '').replace(/\s+/g, ' ').trim();
+                        if (pTxt === txt) {
+                          parent.setAttribute('data-gf-hidden-promo', 'true');
+                        }
+                      }
+                    }
+                  }
+                } catch (_) {}
+              }
+
+              function tagScrollBars() {
+                try {
+                  // Tag bottom chatbox container
+                  const editor = document.querySelector('input-container, .input-area-container, .bottom-container, input-area-v2');
+                  if (editor && !editor.hasAttribute('data-gf-role')) {
+                    const container = editor.closest('input-container, .bottom-container, .input-area-container') || editor;
+                    container.setAttribute('data-gf-role', 'textbar');
+                  }
+                  // Tag top bar container (outside sidebar)
+                  const topCand = document.querySelector('top-bar-actions, mobile-top-bar, desktop-top-bar, bard-sidenav-content > header, chat-window > header');
+                  if (topCand) {
+                    const bar = topCand.closest('header, mobile-top-bar, desktop-top-bar, top-bar-actions') || topCand;
+                    if (!bar.closest('bard-sidenav, side-navigation-v2, mat-sidenav, .mat-drawer')) {
+                      bar.setAttribute('data-gf-role', 'topbar');
+                    }
+                  }
+                } catch (_) {}
+              }
+
+              function runDomTasks() {
+                ensureSidebarButton();
+                hideGetAppPromos();
+                tagScrollBars();
+              }
+
+              runDomTasks();
+              const domObserver = new MutationObserver(() => runDomTasks());
               if (document.body || root) {
-                sidebarObserver.observe(document.body || root, { childList: true, subtree: true });
+                domObserver.observe(document.body || root, { childList: true, subtree: true });
               }
 
               // Auto-hide topbar and bottom textbar on scroll down, reveal on scroll up
-              const lastScrollMap = new WeakMap();
-              let barsHidden = false;
-              let lastToggleAt = 0;
+              try {
+                const lastScrollMap = new WeakMap();
+                let barsHidden = false;
+                let lastToggleAt = 0;
 
-              function isComposerFocused() {
-                const active = document.activeElement;
-                if (!active) return false;
-                return Boolean(
-                  active.closest('input-container, .input-area-container, rich-textarea, .ql-editor') ||
-                  active.tagName === 'TEXTAREA' ||
-                  active.tagName === 'INPUT' ||
-                  active.isContentEditable
-                );
-              }
-
-              function setBarsHidden(hidden) {
-                if (barsHidden === hidden) return;
-                barsHidden = hidden;
-                lastToggleAt = Date.now();
-                if (hidden) {
-                  root.setAttribute('data-gf-bars-hidden', 'true');
-                } else {
-                  root.removeAttribute('data-gf-bars-hidden');
+                function isComposerFocused() {
+                  const active = document.activeElement;
+                  if (!active) return false;
+                  return Boolean(
+                    active.closest('input-container, .input-area-container, rich-textarea, .ql-editor') ||
+                    active.tagName === 'TEXTAREA' ||
+                    active.tagName === 'INPUT' ||
+                    active.isContentEditable
+                  );
                 }
-              }
 
-              document.addEventListener('focusin', () => {
-                if (isComposerFocused()) setBarsHidden(false);
-              }, true);
-
-              document.addEventListener('scroll', (ev) => {
-                if (!root.hasAttribute('data-gf-enabled')) return;
-                const target = ev.target === document ? (document.scrollingElement || document.documentElement) : ev.target;
-                if (!target || typeof target.scrollTop !== 'number') return;
-
-                // Ignore scrolls inside sidebar, menus, dialogs, or code blocks
-                if (target.closest && target.closest('bard-sidenav, side-navigation-v2, mat-sidenav, .mat-drawer, .cdk-overlay-container, pre, code-block')) {
-                  return;
+                function isIgnoredArea(node) {
+                  if (!node || !node.closest) return false;
+                  return Boolean(
+                    node.closest('bard-sidenav, side-navigation-v2, mat-sidenav, .mat-drawer, .cdk-overlay-container, pre, code-block')
+                  );
                 }
-                if ((target.scrollHeight || 0) - (target.clientHeight || 0) < 80) return;
 
-                const currentTop = target.scrollTop;
-                const prevTop = lastScrollMap.has(target) ? lastScrollMap.get(target) : currentTop;
-                lastScrollMap.set(target, currentTop);
-
-                if (Date.now() - lastToggleAt < 260) return;
-
-                const delta = currentTop - prevTop;
-                if (currentTop <= 20) {
-                  setBarsHidden(false);
-                } else if (delta > 8 && currentTop > 40 && !isComposerFocused()) {
-                  setBarsHidden(true);
-                } else if (delta < -6) {
-                  setBarsHidden(false);
+                function setBarsHidden(hidden) {
+                  if (barsHidden === hidden) return;
+                  barsHidden = hidden;
+                  lastToggleAt = Date.now();
+                  if (hidden) {
+                    tagScrollBars();
+                    root.setAttribute('data-gf-bars-hidden', 'true');
+                  } else {
+                    root.removeAttribute('data-gf-bars-hidden');
+                  }
                 }
-              }, { capture: true, passive: true });
+
+                document.addEventListener('focusin', () => {
+                  if (isComposerFocused()) setBarsHidden(false);
+                }, true);
+
+                // 1. Capture-phase scroll listener
+                document.addEventListener('scroll', (ev) => {
+                  if (!root.hasAttribute('data-gf-enabled')) return;
+                  const target = ev.target === document ? (document.scrollingElement || document.documentElement) : ev.target;
+                  if (!target || typeof target.scrollTop !== 'number') return;
+                  if (isIgnoredArea(target)) return;
+                  if ((target.scrollHeight || 0) - (target.clientHeight || 0) < 60) return;
+
+                  const currentTop = target.scrollTop;
+                  const prevTop = lastScrollMap.has(target) ? lastScrollMap.get(target) : currentTop;
+                  lastScrollMap.set(target, currentTop);
+
+                  if (Date.now() - lastToggleAt < 240) return;
+
+                  const delta = currentTop - prevTop;
+                  if (currentTop <= 20) {
+                    setBarsHidden(false);
+                  } else if (delta > 6 && currentTop > 30 && !isComposerFocused()) {
+                    setBarsHidden(true);
+                  } else if (delta < -6) {
+                    setBarsHidden(false);
+                  }
+                }, { capture: true, passive: true });
+
+                // 2. Touch swipe backup for mobile WebView nested scrollers
+                let touchStartY = null;
+                let touchInIgnored = false;
+                document.addEventListener('touchstart', (ev) => {
+                  if (!ev.touches || ev.touches.length !== 1) return;
+                  const t = ev.target;
+                  touchInIgnored = isIgnoredArea(t) || Boolean(t && t.closest && t.closest('input-container, .input-area-container, .bottom-container'));
+                  touchStartY = ev.touches[0].clientY;
+                }, { capture: true, passive: true });
+
+                document.addEventListener('touchmove', (ev) => {
+                  if (touchInIgnored || touchStartY === null || !ev.touches || ev.touches.length !== 1) return;
+                  if (!root.hasAttribute('data-gf-enabled') || isComposerFocused()) return;
+                  if (Date.now() - lastToggleAt < 240) return;
+
+                  const curY = ev.touches[0].clientY;
+                  const diff = touchStartY - curY; // positive = finger moving up (scrolling down)
+                  if (diff > 28) {
+                    setBarsHidden(true);
+                    touchStartY = curY;
+                  } else if (diff < -24) {
+                    setBarsHidden(false);
+                    touchStartY = curY;
+                  }
+                }, { capture: true, passive: true });
+
+                document.addEventListener('touchend', () => {
+                  touchStartY = null;
+                  touchInIgnored = false;
+                }, { capture: true, passive: true });
+              } catch (_) {}
             }
           } catch (_) {}
         })();

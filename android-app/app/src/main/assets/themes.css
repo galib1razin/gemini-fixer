@@ -403,6 +403,8 @@ html[data-gf-enabled="true"][data-gf-theme] ::-webkit-scrollbar-thumb {
    6. Auto-Hide Top Bar & Bottom Text Bar on Scroll Down
    ========================================================================== */
 
+html[data-gf-enabled="true"] [data-gf-role="topbar"],
+html[data-gf-enabled="true"] [data-gf-role="textbar"],
 html[data-gf-enabled="true"] header,
 html[data-gf-enabled="true"] top-bar-actions,
 html[data-gf-enabled="true"] desktop-top-bar,
@@ -412,11 +414,12 @@ html[data-gf-enabled="true"] .mobile-header,
 html[data-gf-enabled="true"] input-container,
 html[data-gf-enabled="true"] .input-area-container,
 html[data-gf-enabled="true"] .bottom-container {
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.2s ease,
-              max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.18s ease,
+              max-height 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] [data-gf-role="topbar"],
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] header,
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] top-bar-actions,
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] desktop-top-bar,
@@ -428,6 +431,7 @@ html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .mobile-header {
   pointer-events: none !important;
   max-height: 0 !important;
   min-height: 0 !important;
+  height: 0 !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
   margin-top: 0 !important;
@@ -435,6 +439,7 @@ html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .mobile-header {
   overflow: hidden !important;
 }
 
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] [data-gf-role="textbar"],
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] input-container,
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .input-area-container,
 html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .bottom-container {
@@ -443,9 +448,18 @@ html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .bottom-container {
   pointer-events: none !important;
   max-height: 0 !important;
   min-height: 0 !important;
+  height: 0 !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
   margin-top: 0 !important;
   margin-bottom: 0 !important;
   overflow: hidden !important;
+}
+
+/* ==========================================================================
+   7. Hide "Get App" Promo Banner/Button
+   ========================================================================== */
+
+[data-gf-hidden-promo="true"] {
+  display: none !important;
 }

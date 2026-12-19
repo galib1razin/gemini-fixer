@@ -1,6 +1,6 @@
 {
-  "versionCode": 7,
-  "versionName": "1.6.0",
+  "versionCode": 8,
+  "versionName": "1.6.1",
   "apkUrl": "https://uifixer.vercel.app/downloads/Gemini-Fixer.apk",
-  "releaseNotes": "Added native touch-swipe & geometry-based auto-hide for topbar and chatbox, plus Close button and Back/Backspace dismiss for Gemini Fixer settings."
+  "releaseNotes": "Fixed topbar auto-hide detection by scanning all visible top-strip elements outside the sidebar."
 }

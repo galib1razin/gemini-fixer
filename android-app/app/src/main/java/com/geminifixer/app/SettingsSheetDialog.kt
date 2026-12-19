@@ -238,9 +238,10 @@ class SettingsSheetDialog(
     }
 
     private fun renderPreview() {
+        val currentTheme = state.theme
         val bg = GradientDrawable().apply {
             cornerRadius = 14f * context.resources.displayMetrics.density
-            when (state.theme) {
+            when (currentTheme) {
                 "sepia" -> {
                     setColor(Color.parseColor("#F4ECD8"))
                     setStroke((1 * context.resources.displayMetrics.density).toInt(), Color.parseColor("#D7C9A8"))

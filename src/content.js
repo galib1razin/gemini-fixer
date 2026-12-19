@@ -200,4 +200,62 @@
       sendResponse({ ok: true });
     }
   });
+
+  // Auto-hide topbar and bottom textbar on scroll down, reveal on scroll up
+  const lastScrollMap = new WeakMap();
+  let barsHidden = false;
+  let lastToggleAt = 0;
+
+  function isComposerFocused() {
+    const active = document.activeElement;
+    if (!active) return false;
+    return Boolean(
+      active.closest("input-container, .input-area-container, rich-textarea, .ql-editor") ||
+      active.tagName === "TEXTAREA" ||
+      active.tagName === "INPUT" ||
+      active.isContentEditable
+    );
+  }
+
+  function setBarsHidden(hidden) {
+    const root = document.documentElement;
+    if (!root || barsHidden === hidden) return;
+    barsHidden = hidden;
+    lastToggleAt = Date.now();
+    if (hidden) {
+      root.setAttribute("data-gf-bars-hidden", "true");
+    } else {
+      root.removeAttribute("data-gf-bars-hidden");
+    }
+  }
+
+  document.addEventListener("focusin", () => {
+    if (isComposerFocused()) setBarsHidden(false);
+  }, true);
+
+  document.addEventListener("scroll", (ev) => {
+    const root = document.documentElement;
+    if (!root || !root.hasAttribute("data-gf-enabled")) return;
+    const target = ev.target === document ? (document.scrollingElement || root) : ev.target;
+    if (!target || typeof target.scrollTop !== "number") return;
+    if (target.closest && target.closest("bard-sidenav, side-navigation-v2, mat-sidenav, .mat-drawer, .cdk-overlay-container, pre, code-block")) {
+      return;
+    }
+    if ((target.scrollHeight || 0) - (target.clientHeight || 0) < 80) return;
+
+    const currentTop = target.scrollTop;
+    const prevTop = lastScrollMap.has(target) ? lastScrollMap.get(target) : currentTop;
+    lastScrollMap.set(target, currentTop);
+
+    if (Date.now() - lastToggleAt < 260) return;
+
+    const delta = currentTop - prevTop;
+    if (currentTop <= 20) {
+      setBarsHidden(false);
+    } else if (delta > 8 && currentTop > 40 && !isComposerFocused()) {
+      setBarsHidden(true);
+    } else if (delta < -6) {
+      setBarsHidden(false);
+    }
+  }, { capture: true, passive: true });
 })();

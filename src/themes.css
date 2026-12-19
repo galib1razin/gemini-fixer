@@ -351,3 +351,101 @@ html[data-gf-enabled="true"][data-gf-theme] ::-webkit-scrollbar-thumb {
   background: var(--gf-border);
   border-radius: 999px;
 }
+
+/* ==========================================================================
+   5. Sidebar Extension Settings Button (Left of Gemini's Settings Icon)
+   ========================================================================== */
+
+.gf-settings-row-wrap {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 4px !important;
+  width: 100%;
+}
+
+.gf-settings-row-wrap > :not(#gf-sidebar-settings-btn) {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+
+#gf-sidebar-settings-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 auto !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: inherit !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  opacity: 0.88;
+  transition: background-color 0.16s ease, opacity 0.16s ease !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#gf-sidebar-settings-btn:hover,
+#gf-sidebar-settings-btn:active {
+  background-color: rgba(128, 128, 128, 0.18) !important;
+  opacity: 1;
+}
+
+#gf-sidebar-settings-btn svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   6. Auto-Hide Top Bar & Bottom Text Bar on Scroll Down
+   ========================================================================== */
+
+html[data-gf-enabled="true"] header,
+html[data-gf-enabled="true"] top-bar-actions,
+html[data-gf-enabled="true"] desktop-top-bar,
+html[data-gf-enabled="true"] mobile-top-bar,
+html[data-gf-enabled="true"] .top-bar,
+html[data-gf-enabled="true"] .mobile-header,
+html[data-gf-enabled="true"] input-container,
+html[data-gf-enabled="true"] .input-area-container,
+html[data-gf-enabled="true"] .bottom-container {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.2s ease,
+              max-height 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] header,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] top-bar-actions,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] desktop-top-bar,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] mobile-top-bar,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .top-bar,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .mobile-header {
+  transform: translateY(-110%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  max-height: 0 !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  overflow: hidden !important;
+}
+
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] input-container,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .input-area-container,
+html[data-gf-enabled="true"][data-gf-bars-hidden="true"] .bottom-container {
+  transform: translateY(110%) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  max-height: 0 !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  overflow: hidden !important;
+}

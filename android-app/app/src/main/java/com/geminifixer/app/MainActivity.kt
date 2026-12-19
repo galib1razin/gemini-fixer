@@ -16,6 +16,7 @@ import android.util.Base64
 import android.view.MotionEvent
 import android.view.View
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.URLUtil
 import android.webkit.ValueCallback
@@ -135,7 +136,6 @@ class MainActivity : AppCompatActivity() {
             webView.reload()
         }
 
-        setupDraggableFab()
         applySystemBarsTheme(currentSettings)
         configureWebView()
         setupBackNavigation()
@@ -170,6 +170,8 @@ class MainActivity : AppCompatActivity() {
             // treats this as a standard Chrome mobile session instead of blocking OAuth.
             userAgentString = buildGoogleCompatibleUserAgent(userAgentString)
         }
+
+        webView.addJavascriptInterface(JsBridge(), "GeminiFixerApp")
 
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             try {
@@ -435,11 +437,9 @@ class MainActivity : AppCompatActivity() {
         runOnUiThread {
             if (isGemini) {
                 navBar.visibility = View.GONE
-                fabSettings.visibility = View.VISIBLE
             } else {
                 navBar.visibility = View.VISIBLE
                 navHost.text = host
-                fabSettings.visibility = View.GONE
             }
         }
     }
@@ -577,5 +577,14 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         activeSheet?.dismiss()
         super.onDestroy()
+    }
+
+    inner class JsBridge {
+        @JavascriptInterface
+        fun openSettings() {
+            runOnUiThread {
+                openSettingsSheet()
+            }
+        }
     }
 }

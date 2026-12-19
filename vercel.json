@@ -1,6 +1,12 @@
 {
   "headers": [
     {
+      "source": "/downloads/app-version.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, max-age=0" }
+      ]
+    },
+    {
       "source": "/downloads/Gemini-Fixer.apk",
       "headers": [
         { "key": "Content-Type", "value": "application/vnd.android.package-archive" },

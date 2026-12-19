@@ -21,10 +21,12 @@ class SettingsSheetDialog(
     context: Context,
     initialSettings: FixerSettings,
     private val hasDeviceBiometrics: Boolean,
+    private val appVersionName: String,
     private val onSettingsUpdated: (FixerSettings) -> Unit,
     private val onRequestFontImport: (target: String) -> Unit,
     private val onReloadGemini: () -> Unit,
-    private val onNewChat: () -> Unit
+    private val onNewChat: () -> Unit,
+    private val onCheckForUpdates: () -> Unit
 ) : Dialog(context, R.style.Theme_GeminiFixer_SheetDialog) {
 
     private var state: FixerSettings = initialSettings
@@ -198,6 +200,13 @@ class SettingsSheetDialog(
         }
         findViewById<TextView>(R.id.btn_reset).setOnClickListener {
             updateState(FixerSettings(lockTimeoutIndex = state.lockTimeoutIndex))
+        }
+        findViewById<TextView>(R.id.btn_check_update).apply {
+            text = "v$appVersionName · Check for updates"
+            setOnClickListener {
+                dismiss()
+                onCheckForUpdates()
+            }
         }
     }
 

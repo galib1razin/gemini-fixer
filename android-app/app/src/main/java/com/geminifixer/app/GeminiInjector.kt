@@ -27,10 +27,10 @@ object GeminiInjector {
     }
 
     private fun customFontUrl(filename: String): String =
-        "https://gemini.google.com${FixerSettings.VIRTUAL_FONT_PATH}${Uri.encode(filename)}"
+        "https://${FixerSettings.FONT_INTERCEPT_HOST}${FixerSettings.VIRTUAL_FONT_PATH}${Uri.encode(filename)}"
 
     private fun builtinFontUrl(filename: String): String =
-        "https://gemini.google.com${FixerSettings.VIRTUAL_BUILTIN_FONT_PATH}${Uri.encode(filename)}"
+        "https://${FixerSettings.FONT_INTERCEPT_HOST}${FixerSettings.VIRTUAL_BUILTIN_FONT_PATH}${Uri.encode(filename)}"
 
     private fun buildBuiltinTimesNewRomanFontFace(): String = """
 @font-face {
@@ -96,6 +96,20 @@ object GeminiInjector {
   font-style: normal;
   font-weight: 600 900;
   src: url("${builtinFontUrl("Kona-Bold.otf")}") format("opentype");
+  unicode-range: $BANGLA_UNICODE_RANGE;
+  $sizeAdjustRule
+  font-display: swap;
+}
+""".trimIndent()
+        }
+
+        if (banglaFont == FixerSettings.BUILTIN_BN_TIRO) {
+            return """
+@font-face {
+  font-family: "GeminiFixerBangla";
+  font-style: normal;
+  font-weight: 100 900;
+  src: url("${builtinFontUrl("TiroBangla-Regular.ttf")}") format("truetype");
   unicode-range: $BANGLA_UNICODE_RANGE;
   $sizeAdjustRule
   font-display: swap;

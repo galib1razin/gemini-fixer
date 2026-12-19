@@ -35,9 +35,12 @@ data class FixerSettings(
         private const val KEY_LINE_HEIGHT = "line_height"
         private const val KEY_LOCK_TIMEOUT_INDEX = "lock_timeout_index"
         private const val KEY_LAST_BG_TS = "last_background_ts"
+        private const val KEY_DEFAULTS_MIGRATED_V2 = "defaults_migrated_v2"
         const val CUSTOM_PREFIX = "custom:"
         const val BUILTIN_EN_TIMES = "builtin:times_new_roman"
         const val BUILTIN_BN_KONA = "builtin:kona"
+        const val BUILTIN_BN_TIRO = "builtin:tiro_bangla"
+        const val FONT_INTERCEPT_HOST = "fonts.gstatic.com"
         const val VIRTUAL_FONT_PATH = "/__gf_fonts__/"
         const val VIRTUAL_BUILTIN_FONT_PATH = "/__gf_builtin_fonts__/"
 
@@ -74,18 +77,33 @@ data class FixerSettings(
 
         val BANGLA_PRESETS = listOf(
             BUILTIN_BN_KONA to "Kona (Built-in)",
+            BUILTIN_BN_TIRO to "Tiro Bangla (Built-in)",
             "" to "System Default (Noto Sans Bengali)",
             "Noto Serif Bengali" to "Noto Serif Bengali"
         )
 
         fun load(context: Context): FixerSettings {
             val p = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            var enFont = p.getString(KEY_EN_FONT, BUILTIN_EN_TIMES) ?: BUILTIN_EN_TIMES
+            var bnFont = p.getString(KEY_BN_FONT, BUILTIN_BN_KONA) ?: BUILTIN_BN_KONA
+
+            // One-time migration for installs upgraded from v1.0.0 where "" was saved as default
+            if (!p.getBoolean(KEY_DEFAULTS_MIGRATED_V2, false)) {
+                if (enFont.isBlank()) enFont = BUILTIN_EN_TIMES
+                if (bnFont.isBlank()) bnFont = BUILTIN_BN_KONA
+                p.edit()
+                    .putString(KEY_EN_FONT, enFont)
+                    .putString(KEY_BN_FONT, bnFont)
+                    .putBoolean(KEY_DEFAULTS_MIGRATED_V2, true)
+                    .apply()
+            }
+
             return FixerSettings(
                 enabled = p.getBoolean(KEY_ENABLED, true),
                 theme = p.getString(KEY_THEME, "default") ?: "default",
-                englishFont = p.getString(KEY_EN_FONT, BUILTIN_EN_TIMES) ?: BUILTIN_EN_TIMES,
+                englishFont = enFont,
                 englishSize = p.getInt(KEY_EN_SIZE, 16).coerceIn(12, 28),
-                banglaFont = p.getString(KEY_BN_FONT, BUILTIN_BN_KONA) ?: BUILTIN_BN_KONA,
+                banglaFont = bnFont,
                 banglaSize = p.getInt(KEY_BN_SIZE, 18).coerceIn(12, 32),
                 lineHeight = p.getFloat(KEY_LINE_HEIGHT, 1.65f).coerceIn(1.30f, 2.20f),
                 lockTimeoutIndex = p.getInt(KEY_LOCK_TIMEOUT_INDEX, 0).coerceIn(0, LOCK_TIMEOUT_OPTIONS.lastIndex)

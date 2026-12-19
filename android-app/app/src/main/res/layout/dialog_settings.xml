@@ -540,6 +540,17 @@
                     android:textStyle="bold" />
             </LinearLayout>
 
+            <!-- App Version & Update Check -->
+            <TextView
+                android:id="@+id/btn_check_update"
+                android:layout_width="match_parent"
+                android:layout_height="34dp"
+                android:layout_marginTop="10dp"
+                android:gravity="center"
+                android:text="v1.4.0 · Check for updates"
+                android:textColor="#64748B"
+                android:textSize="11.5sp" />
+
         </LinearLayout>
     </ScrollView>
 

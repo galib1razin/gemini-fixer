@@ -1,0 +1,6 @@
+{
+  "versionCode": 5,
+  "versionName": "1.4.0",
+  "apkUrl": "https://uifixer.vercel.app/downloads/Gemini-Fixer.apk",
+  "releaseNotes": "Fixed Kona & Times New Roman built-in font loading (CSP fix), added Tiro Bangla built-in font, auto-migrated defaults, and added in-app update notifications."
+}

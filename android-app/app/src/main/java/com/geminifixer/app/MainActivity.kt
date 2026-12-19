@@ -155,6 +155,7 @@ class MainActivity : AppCompatActivity() {
         applySystemBarsTheme(currentSettings)
         configureWebView()
         setupBackNavigation()
+        UpdateChecker.checkInBackground(this)
 
         if (savedInstanceState != null) {
             webView.restoreState(savedInstanceState)
@@ -218,7 +219,7 @@ class MainActivity : AppCompatActivity() {
                 val uri = request.url
                 val host = uri.host?.lowercase() ?: ""
                 val path = uri.path ?: ""
-                if (host == GEMINI_HOST && path.startsWith(FixerSettings.VIRTUAL_BUILTIN_FONT_PATH)) {
+                if (host == FixerSettings.FONT_INTERCEPT_HOST && path.startsWith(FixerSettings.VIRTUAL_BUILTIN_FONT_PATH)) {
                     val encodedName = path.removePrefix(FixerSettings.VIRTUAL_BUILTIN_FONT_PATH)
                     val filename = Uri.decode(encodedName)
                     if (filename.contains("..") || filename.contains("/")) return null
@@ -244,7 +245,7 @@ class MainActivity : AppCompatActivity() {
                         null
                     }
                 }
-                if (host == GEMINI_HOST && path.startsWith(FixerSettings.VIRTUAL_FONT_PATH)) {
+                if (host == FixerSettings.FONT_INTERCEPT_HOST && path.startsWith(FixerSettings.VIRTUAL_FONT_PATH)) {
                     val encodedName = path.removePrefix(FixerSettings.VIRTUAL_FONT_PATH)
                     val filename = Uri.decode(encodedName)
                     if (filename.contains("..") || filename.contains("/")) return null
@@ -551,6 +552,7 @@ class MainActivity : AppCompatActivity() {
             context = this,
             initialSettings = currentSettings,
             hasDeviceBiometrics = hasDeviceBiometrics(),
+            appVersionName = UpdateChecker.getInstalledVersionName(this),
             onSettingsUpdated = { updated -> onSettingsChanged(updated) },
             onRequestFontImport = { target ->
                 pendingFontImportTarget = target
@@ -558,7 +560,8 @@ class MainActivity : AppCompatActivity() {
                 fontImportLauncher.launch(arrayOf("*/*"))
             },
             onReloadGemini = { webView.reload() },
-            onNewChat = { webView.loadUrl(GEMINI_URL) }
+            onNewChat = { webView.loadUrl(GEMINI_URL) },
+            onCheckForUpdates = { UpdateChecker.checkInBackground(this, showUpToDateToast = true) }
         )
         activeSheet = sheet
         sheet.show()

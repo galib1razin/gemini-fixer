@@ -51,7 +51,20 @@
             android:id="@+id/switch_enabled"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginEnd="8dp"
             android:checked="true" />
+
+        <TextView
+            android:id="@+id/btn_close_sheet"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:background="@drawable/bg_step_btn"
+            android:contentDescription="Close settings"
+            android:gravity="center"
+            android:text="✕"
+            android:textColor="#E5ECF6"
+            android:textSize="16sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <ScrollView

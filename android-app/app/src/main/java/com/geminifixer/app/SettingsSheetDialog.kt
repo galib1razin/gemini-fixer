@@ -7,7 +7,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
-import android.view.View
+import android.view.KeyEvent
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.SeekBar
@@ -66,6 +66,7 @@ class SettingsSheetDialog(
             setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setGravity(Gravity.BOTTOM)
         }
+        setCancelable(true)
         setCanceledOnTouchOutside(true)
 
         switchEnabled = findViewById(R.id.switch_enabled)
@@ -114,6 +115,10 @@ class SettingsSheetDialog(
     }
 
     private fun bindListeners() {
+        findViewById<TextView>(R.id.btn_close_sheet).setOnClickListener {
+            dismiss()
+        }
+
         switchEnabled.setOnCheckedChangeListener { _, isChecked ->
             if (state.enabled != isChecked) {
                 updateState(state.copy(enabled = isChecked))
@@ -352,6 +357,18 @@ class SettingsSheetDialog(
             "Droid Sans Mono" -> Typeface.MONOSPACE
             else -> Typeface.SANS_SERIF
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.action == KeyEvent.ACTION_UP &&
+            (event.keyCode == KeyEvent.KEYCODE_BACK ||
+                event.keyCode == KeyEvent.KEYCODE_DEL ||
+                event.keyCode == KeyEvent.KEYCODE_ESCAPE)
+        ) {
+            dismiss()
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private fun setChipActive(view: TextView, active: Boolean) {

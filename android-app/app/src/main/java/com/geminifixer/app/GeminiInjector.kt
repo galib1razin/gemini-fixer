@@ -421,18 +421,43 @@ object GeminiInjector {
 
               function tagScrollBars() {
                 try {
-                  // Tag bottom chatbox container
-                  const editor = document.querySelector('input-container, .input-area-container, .bottom-container, input-area-v2');
-                  if (editor && !editor.hasAttribute('data-gf-role')) {
-                    const container = editor.closest('input-container, .bottom-container, .input-area-container') || editor;
-                    container.setAttribute('data-gf-role', 'textbar');
+                  const vh = window.innerHeight || 800;
+                  const vw = window.innerWidth || 360;
+
+                  // 1. Geometry-based bottom chatbox detection
+                  const composer = document.querySelector(
+                    'rich-textarea, .ql-editor, input-area-v2, textarea, [contenteditable="true"]'
+                  );
+                  if (composer) {
+                    let cur = composer;
+                    let bestTextbar = null;
+                    for (let depth = 0; depth < 8 && cur && cur !== document.body; depth++, cur = cur.parentElement) {
+                      const r = cur.getBoundingClientRect();
+                      if (r.height >= 40 && r.height < vh * 0.45 && r.bottom >= vh - 60 && r.width >= vw * 0.65) {
+                        bestTextbar = cur;
+                      }
+                    }
+                    if (bestTextbar) {
+                      bestTextbar.setAttribute('data-gf-role', 'textbar');
+                    }
                   }
-                  // Tag top bar container (outside sidebar)
-                  const topCand = document.querySelector('top-bar-actions, mobile-top-bar, desktop-top-bar, bard-sidenav-content > header, chat-window > header');
-                  if (topCand) {
-                    const bar = topCand.closest('header, mobile-top-bar, desktop-top-bar, top-bar-actions') || topCand;
-                    if (!bar.closest('bard-sidenav, side-navigation-v2, mat-sidenav, .mat-drawer')) {
-                      bar.setAttribute('data-gf-role', 'topbar');
+
+                  // 2. Geometry-based top bar detection (outside sidebar)
+                  const topAnchor = document.querySelector(
+                    'top-bar-actions, mobile-top-bar, desktop-top-bar, bard-mode-switcher, button[aria-label*="menu" i], button[data-test-id*="menu" i]'
+                  );
+                  if (topAnchor && !topAnchor.closest('bard-sidenav, side-navigation-v2, mat-sidenav, .mat-drawer')) {
+                    let cur = topAnchor;
+                    let bestTopbar = null;
+                    for (let depth = 0; depth < 7 && cur && cur !== document.body; depth++, cur = cur.parentElement) {
+                      if (cur.closest && cur.closest('bard-sidenav, side-navigation-v2, mat-sidenav, .mat-drawer')) break;
+                      const r = cur.getBoundingClientRect();
+                      if (r.top <= 20 && r.height >= 32 && r.height <= 104 && r.width >= vw * 0.65) {
+                        bestTopbar = cur;
+                      }
+                    }
+                    if (bestTopbar) {
+                      bestTopbar.setAttribute('data-gf-role', 'topbar');
                     }
                   }
                 } catch (_) {}
@@ -460,7 +485,7 @@ object GeminiInjector {
                   const active = document.activeElement;
                   if (!active) return false;
                   return Boolean(
-                    active.closest('input-container, .input-area-container, rich-textarea, .ql-editor') ||
+                    active.closest('input-container, .input-area-container, rich-textarea, .ql-editor, [data-gf-role="textbar"]') ||
                     active.tagName === 'TEXTAREA' ||
                     active.tagName === 'INPUT' ||
                     active.isContentEditable
@@ -474,7 +499,17 @@ object GeminiInjector {
                   );
                 }
 
+                function isSidebarOpen() {
+                  const drawer = document.querySelector('bard-sidenav, side-navigation-v2, mat-sidenav, .mat-drawer');
+                  if (!drawer) return false;
+                  const r = drawer.getBoundingClientRect();
+                  return r.width > 120 && r.right > 60 && r.left >= -20;
+                }
+
                 function setBarsHidden(hidden) {
+                  if (hidden && (!root.hasAttribute('data-gf-enabled') || isComposerFocused() || isSidebarOpen())) {
+                    return;
+                  }
                   if (barsHidden === hidden) return;
                   barsHidden = hidden;
                   lastToggleAt = Date.now();
@@ -485,6 +520,12 @@ object GeminiInjector {
                     root.removeAttribute('data-gf-bars-hidden');
                   }
                 }
+
+                // Expose for native Android WebView touch-swipe hook
+                window.__gfSetBarsHidden = (hidden) => {
+                  if (Date.now() - lastToggleAt < 200) return;
+                  setBarsHidden(Boolean(hidden));
+                };
 
                 document.addEventListener('focusin', () => {
                   if (isComposerFocused()) setBarsHidden(false);

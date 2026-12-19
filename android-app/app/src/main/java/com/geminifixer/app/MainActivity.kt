@@ -189,6 +189,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         webView.addJavascriptInterface(JsBridge(), "GeminiFixerApp")
+        setupWebViewSwipeAutoHide()
 
         webView.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             try {
@@ -493,6 +494,52 @@ class MainActivity : AppCompatActivity() {
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = lightIcons
             isAppearanceLightNavigationBars = lightIcons
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setupWebViewSwipeAutoHide() {
+        val density = resources.displayMetrics.density
+        val hideThresholdPx = 28f * density
+        val showThresholdPx = 22f * density
+        var startY = 0f
+        var tracking = false
+
+        webView.setOnTouchListener { v, event ->
+            if (!currentSettings.enabled || !isGeminiUrl(webView.url ?: "")) {
+                return@setOnTouchListener false
+            }
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    val h = v.height.toFloat().coerceAtLeast(1f)
+                    // Only track swipes starting in the main reading area (not top bar / bottom input)
+                    val inMiddle = event.y > h * 0.12f && event.y < h * 0.84f
+                    tracking = inMiddle
+                    startY = event.y
+                }
+                MotionEvent.ACTION_MOVE -> {
+                    if (tracking && event.pointerCount == 1) {
+                        val dy = startY - event.y // positive = finger moving up (scrolling down)
+                        if (dy > hideThresholdPx) {
+                            startY = event.y
+                            webView.evaluateJavascript(
+                                "if(window.__gfSetBarsHidden)window.__gfSetBarsHidden(true);",
+                                null
+                            )
+                        } else if (dy < -showThresholdPx) {
+                            startY = event.y
+                            webView.evaluateJavascript(
+                                "if(window.__gfSetBarsHidden)window.__gfSetBarsHidden(false);",
+                                null
+                            )
+                        }
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    tracking = false
+                }
+            }
+            false // never consume touch events so normal WebView scrolling & clicks work untouched
         }
     }
 
